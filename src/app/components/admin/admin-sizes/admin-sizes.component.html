@@ -1,0 +1,137 @@
+<div #sizeFormCard class="flex flex-col gap-4">
+  <!-- FORMULARIO PARA REGISTRAR TALLAS -->
+  <hlm-card class="md:mx-4 rounded-[12px] bg-[#FFFFFF]">
+    <div hlmCardHeader>
+      <h2 hlmCardTitle>{{ editingId() !== null ? 'Editar talla' : 'Registrar talla' }}</h2>
+      <p hlmCardDescription>
+        <!-- TEXTO MOSTRADO DEPENDIENDO SI SE ESTÁ EDITANDO O REGISTRANDO UNA TALLA -->
+        @if (editingId() !== null) {
+          Actualiza el nombre o el tipo de la talla seleccionada.
+        } @else {
+          Agrega una nueva talla al catálogo indicando su nombre y tipo.
+        }
+      </p>
+    </div>
+
+    <div hlmCardContent>
+      <form 
+        [formGroup]="sizeForm"
+        (ngSubmit)="onSubmit()"
+        novalidate 
+        class="flex flex-col gap-6"
+      >
+        <div hlmFieldGroup>
+          <div class="grid gap-5 md:grid-cols-2">
+            <div hlmField>
+              <label hlmFieldLabel for="size-name">Nombre</label>
+              <input
+                hlmInput
+                id="size-name"
+                type="text"
+                formControlName="name"
+                placeholder="Ej. M, 38, XL"
+                autocomplete="off"
+                required
+              />
+              <p hlmFieldDescription>Nombre o medida con la que se identificará la talla.</p>
+              <hlm-field-error validator="required">El nombre es obligatorio.</hlm-field-error>
+            </div>
+
+            <div hlmField>
+              <label hlmFieldLabel for="size-type">Tipo</label>
+              <hlm-select formControlName="type" [itemToString]="sizeTypeLabel">
+                <hlm-select-trigger buttonId="size-type" class="w-full">
+                  <hlm-select-value placeholder="Selecciona un tipo" />
+                </hlm-select-trigger>
+                <hlm-select-content *hlmSelectPortal>
+                  @for (type of typesSize; track type) {
+                    <hlm-select-item [value]="type">{{ sizeTypeLabel(type) }}</hlm-select-item>
+                  }
+                </hlm-select-content>
+              </hlm-select>
+              <p hlmFieldDescription>Tipo de talla: numérica o alfabética.</p>
+              <hlm-field-error validator="required">El tipo es obligatorio.</hlm-field-error>
+            </div>
+          </div>
+        </div>
+
+        <div hlmSeparator></div>
+
+        @if (error()) {
+          <p class="text-destructive text-sm" role="alert">{{ error() }}</p>
+        }
+
+        <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          @if (editingId() !== null) {
+            <button
+              hlmBtn
+              type="button"
+              variant="outline"
+              [disabled]="loading()"
+              (click)="resetForm()"
+            >
+              Cancelar
+            </button>
+            <button hlmBtn type="submit" [disabled]="loading()">
+              <ng-icon name="lucideSave" aria-hidden="true" />
+              Guardar cambios
+            </button>
+          }@else {
+            <button
+              hlmBtn
+              type="button"
+              variant="outline"
+              [disabled]="loading()"
+              (click)="resetForm()"
+            >
+              Limpiar
+            </button>
+            <button hlmBtn type="submit" [disabled]="loading()">
+              <ng-icon name="lucidePlus" aria-hidden="true" />
+              Registrar talla
+            </button>
+          }
+        </div>
+      </form>
+    </div>
+  </hlm-card>
+
+  <!--! TABLA PARA MOSTRAR LAS TALLAS REGISTRADAS -->
+  <div class="bg-[#FFFFFF] p-4 md:mx-4 rounded-[12px]">
+    <div hlmTableContainer>
+      <table hlmTable>
+        <thead hlmTableHeader class="text-center">
+          <tr hlmTableRow>
+            <th hlmTableHead>ID</th>
+            <th hlmTableHead>Medida</th>
+            <th hlmTableHead>Tipo</th>
+            <th hlmTableHead>Acciones</th>
+          </tr>
+        </thead>
+        <tbody hlmTableBody>
+          @for (s of sizes(); track s.id) {
+            <tr hlmTableRow>
+              <td hlmTableCell>{{ s.id }}</td>
+              <td hlmTableCell>{{ s.name }}</td>
+              <td hlmTableCell>{{ sizeTypeLabel(s.type) }}</td>
+              <td hlmTableCell>
+                <button hlmBtn variant="ghost" size="icon-lg" [hlmDropdownMenuTrigger]="acciones">
+                  <ng-icon name="lucideMoreHorizontal" />
+                  <span class="sr-only">Abrir acciones</span>
+                </button>
+              </td>
+            </tr>
+            <ng-template #acciones>
+              <hlm-dropdown-menu>
+                <button hlmDropdownMenuItem type="button" (click)="editSize(s)">Editar</button>
+                <hlm-dropdown-menu-separator />
+                <button hlmDropdownMenuItem type="button" variant="destructive"
+                (click)="delete(s.id)">Eliminar</button>
+              </hlm-dropdown-menu>
+            </ng-template>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

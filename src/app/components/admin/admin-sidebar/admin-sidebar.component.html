@@ -1,0 +1,45 @@
+<!-- cambiar fondo de la sidebar en hlm-sidebar.ts -->
+<aside hlmSidebarWrapper>
+  <hlm-sidebar>
+    <div hlmSidebarHeader>
+      <ul hlmSidebarMenu>
+        <li hlmSidebarMenuItem>
+          <a hlmSidebarMenuButton size="lg">
+            <div
+              class="flex aspect-square size-8 items-center justify-center rounded-lg bg-blue-800/90 text-sidebar-primary-foreground"
+            >
+              <ng-icon name="lucideStore" class="size-4" />
+            </div>
+            <div class="grid flex-1 text-left text-sm leading-tight">
+              <span class="truncate font-semibold">IMILLA</span>
+              <span class="truncate text-xs text-muted-foreground">Panel de administración</span>
+            </div>
+          </a>
+        </li>
+      </ul>
+    </div>
+    <div hlmSidebarContent>
+      <div hlmSidebarGroup>
+        <div hlmSidebarGroupLabel>Navegación</div>
+        <div hlmSidebarGroupContent>
+          <ul hlmSidebarMenu>
+            @for (item of _items; track item.title) {
+              <li hlmSidebarMenuItem >
+                <a hlmSidebarMenuButton routerLinkActive="bg-sky-100/50 text-blue-800" routerLink="{{item.url}}">
+                  <ng-icon [name]="item.icon" class="" />
+                  <span>{{ item.title }}</span>
+                </a>
+              </li>
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div hlmSidebarFooter>
+      <button hlmBtn variant="destructive">
+        <ng-icon name="lucideLogOut" />
+        Cerrar Sesión
+      </button>
+    </div>
+  </hlm-sidebar>
+</aside>

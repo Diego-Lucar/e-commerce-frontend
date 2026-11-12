@@ -1,0 +1,42 @@
+import { inject, Injectable } from '@angular/core';
+import { ApiService } from './api.service';
+import { Observable } from 'rxjs';
+import { Banner } from '../models/banner.model';
+import { HttpClient, HttpParams } from '@angular/common/http';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class BannerService {
+  private http = inject(HttpClient);
+  private readonly api = inject(ApiService);
+  private readonly resource = 'banners';
+
+  getAllBanners(): Observable<Banner[]> {
+    return this.api.get<Banner[]>(this.resource);
+  }
+
+  getById(id: number): Observable<Banner> {
+    return this.api.get<Banner>(`${this.resource}/${id}`);
+  }
+
+  upload(file: File): Observable<Banner> {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.api.post<Banner>(this.resource, formData);
+  }
+
+  changeStatus(id: number, active: boolean): Observable<Banner> {
+    const params = new HttpParams().set('active', active);
+
+    return this.http.patch<Banner>(
+      `http://localhost:8080/api/${this.resource}/${id}/active`,
+      null,
+      { params },
+    );
+  }
+
+  delete(id:number): Observable<void>{
+    return this.api.delete(`${this.resource}/${id}`);
+  }
+}

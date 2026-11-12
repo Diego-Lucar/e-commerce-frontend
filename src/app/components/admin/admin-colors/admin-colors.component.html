@@ -1,0 +1,183 @@
+<div #colorFormCard class="flex flex-col gap-4">
+  <!-- FORMULARIO PARA REGISTRAR COLORES -->
+  <hlm-card class="md:mx-4 rounded-[12px] bg-[#FFFFFF]">
+    <div hlmCardHeader>
+      <h2 hlmCardTitle>{{ editingId() !== null ? 'Editar color' : 'Registrar color' }}</h2>
+      <p hlmCardDescription>
+        <!-- TEXTO MOSTRADO DEPENDIENDO SI SE ESTÁ EDITANDO O REGISTRANDO UN COLOR -->
+        @if (editingId() !== null) {
+          Actualiza el nombre o el código hexadecimal del color seleccionado.
+        } @else {
+          Agrega un nuevo color al catálogo indicando su nombre y código hexadecimal.
+        }
+      </p>
+    </div>
+
+    <div hlmCardContent>
+      <form
+        [formGroup]="colorForm"
+        (ngSubmit)="onSubmit()"
+        novalidate
+        class="flex flex-col gap-6"
+      >
+        <div hlmFieldGroup>
+          <div class="grid gap-5 md:grid-cols-2">
+            <div hlmField>
+              <label hlmFieldLabel for="color-name">Nombre</label>
+              <input
+                hlmInput
+                id="color-name"
+                type="text"
+                formControlName="name"
+                placeholder="Ej. Azul marino"
+                autocomplete="off"
+                required
+              />
+              <p hlmFieldDescription>Nombre con el que se mostrará el color.</p>
+              <hlm-field-error validator="required">El nombre es obligatorio.</hlm-field-error>
+            </div>
+
+            <div hlmField>
+              <label hlmFieldLabel for="color-hex">Código hexadecimal</label>
+              <div hlmInputGroup>
+                <span hlmInputGroupAddon align="inline-start">
+                  <span
+                    aria-hidden="true"
+                    class="bg-muted size-4 rounded-full border"
+                    [style.background-color]="colorForm.controls.codigoHex.value"
+                  ></span>
+                </span>
+                <input
+                  hlmInputGroupInput
+                  id="color-hex"
+                  type="text"
+                  formControlName="codigoHex"
+                  placeholder="#1D4ED8"
+                  maxlength="7"
+                  autocomplete="off"
+                  required
+                />
+              </div>
+              <p hlmFieldDescription>Formato #RRGGBB, por ejemplo #1D4ED8.</p>
+              <hlm-field-error validator="required">
+                El código hexadecimal es obligatorio.
+              </hlm-field-error>
+              <hlm-field-error validator="pattern">Usa el formato #RRGGBB.</hlm-field-error>
+            </div>
+          </div>
+
+          <div hlmField>
+            <span hlmFieldTitle>Vista previa</span>
+            <div class="flex items-center gap-3 rounded-lg border p-3">
+              <span
+                aria-hidden="true"
+                class="bg-muted size-10 shrink-0 rounded-md border"
+                [style.background-color]="colorForm.controls.codigoHex.value"
+              ></span>
+              <div class="flex min-w-0 flex-col">
+                <span class="truncate text-sm font-medium">
+                  {{ colorForm.controls.name.value || 'Nombre del color' }}
+                </span>
+                <span class="text-muted-foreground font-mono text-xs uppercase">
+                  {{ colorForm.controls.codigoHex.value || '#000000' }}
+                </span>
+              </div>
+            </div>
+            <p hlmFieldDescription>Así se verá el color en el catálogo.</p>
+          </div>
+        </div>
+
+        <div hlmSeparator></div>
+
+        @if (error()) {
+          <p class="text-destructive text-sm" role="alert">{{ error() }}</p>
+        }
+
+        <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <!-- BOTONES MOSTRADOS DEPENDIENDO SI SE ESTÁ EDITANDO O REGISTRANDO UN COLOR -->
+          @if (editingId() !== null) {
+            <button
+              hlmBtn
+              type="button"
+              variant="outline"
+              [disabled]="loading()"
+              (click)="resetForm()"
+            >
+              Cancelar
+            </button>
+            <button hlmBtn type="submit" [disabled]="loading()">
+              <ng-icon name="lucideSave" aria-hidden="true" />
+              Guardar cambios
+            </button>
+          } @else {
+            <button
+              hlmBtn
+              type="button"
+              variant="outline"
+              [disabled]="loading()"
+              (click)="resetForm()"
+            >
+              Limpiar
+            </button>
+            <button hlmBtn type="submit" [disabled]="loading()">
+              <ng-icon name="lucidePlus" aria-hidden="true" />
+              Registrar color
+            </button>
+          }
+        </div>
+      </form>
+    </div>
+  </hlm-card>
+  <!--! TABLA PARA MOSTRAR LOS COLORES REGISTRADOS -->
+  <div class="bg-[#FFFFFF] p-4 md:mx-4 rounded-[12px]">
+    <div hlmTableContainer>
+      <table hlmTable>
+        <thead hlmTableHeader class="text-center">
+          <th hlmTableHead>ID</th>
+          <th hlmTableHead>Nombre</th>
+          <th hlmTableHead>Codigo hexagecimal</th>
+          <th hlmTableHead>Color</th>
+          <th hlmTableHead>Acciones</th>
+        </thead>
+        <tbody hlmTableBody>
+          @for (c of colors(); track c.id) {
+            <tr hlmTableRow class="">
+              <td hlmTableCell>{{ c.id }}</td>
+              <td hlmTableCell>{{ c.name }}</td>
+              <td hlmTableCell>{{ c.codigoHex }}</td>
+              <td hlmTableCell>
+                <span
+                  aria-hidden="true"
+                  class="inline-block size-6 rounded-sm align-middle"
+                  [style.background-color]="c.codigoHex"
+                ></span>
+              </td>
+              <td hlmTableCell>
+                <button hlmBtn variant="ghost" size="icon-lg" [hlmDropdownMenuTrigger]="acciones">
+                  <ng-icon name="lucideMoreHorizontal" />
+                  <span class="sr-only">Abrir acciones</span>
+                </button>
+              </td>
+            </tr>
+            <ng-template #acciones>
+              <hlm-dropdown-menu>
+                <button hlmDropdownMenuItem type="button" (click)="editColor(c)">
+                  Editar
+                </button>
+                <hlm-dropdown-menu-separator />
+                <button
+                  hlmDropdownMenuItem
+                  type="button"
+                  variant="destructive"
+                  (click)="delete(c.id)"
+                >
+                  Eliminar
+                </button>
+              </hlm-dropdown-menu>
+            </ng-template>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

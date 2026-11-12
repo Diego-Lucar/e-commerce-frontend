@@ -1,0 +1,199 @@
+<div class="flex flex-col gap-4">
+  <!-- FORMULARIO PARA REGISTRAR CATEGORIAS -->
+  <hlm-card class="md:mx-4 rounded-[12px] bg-[#FFFFFF]">
+    <div hlmCardHeader>
+      <h2 hlmCardTitle>
+        {{ categoryEditingId() !== null ? 'Editar categoría' : 'Registrar nueva categoría' }}
+      </h2>
+      <p hlmCardDescription>
+        @if (categoryEditingId() !== null) {
+          Actualiza únicamente el nombre de la categoría seleccionada.
+        } @else {
+          Ingresa los datos de la nueva categoría que deseas registrar.
+        }
+      </p>
+    </div>
+
+    <div hlmCardContent>
+      <form
+        [formGroup]="categoryForm"
+        (ngSubmit)="onSubmit()"
+        novalidate
+        class="flex flex-col gap-6"
+      >
+        <div hlmFieldGroup>
+          <div hlmField>
+            <label hlmFieldLabel for="category-name">Nombre</label>
+            <input
+              hlmInput
+              id="category-name"
+              type="text"
+              formControlName="name"
+              placeholder="Ej. Ropa"
+              autocomplete="off"
+              required
+            />
+            <p hlmFieldDescription>Nombre con el que se mostrará la categoría.</p>
+            <hlm-field-error validator="required">El nombre es obligatorio.</hlm-field-error>
+          </div>
+          @if (categoryEditingId() === null) {
+            <div class="flex flex-col gap-3">
+              <div class="flex items-center justify-between gap-3">
+                <span hlmFieldTitle>
+                  Subcategorías
+                  <span class="text-muted-foreground text-xs font-normal">(opcional)</span>
+                </span>
+                <button
+                  hlmBtn
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  [disabled]="loading()"
+                  (click)="addSubCategory()"
+                >
+                  <ng-icon name="lucidePlus" aria-hidden="true" />
+                  Agregar
+                </button>
+              </div>
+
+              <p hlmFieldDescription>
+                Puedes crear la categoría sin subcategorías o agregar las que necesites.
+              </p>
+
+              @if (subCategoryControls.length > 0) {
+                <div class="flex flex-col gap-3">
+                  @for (control of subCategoryControls; track control; let i = $index) {
+                    <div class="flex items-start gap-2">
+                      <div hlmField class="flex-1">
+                        <label hlmFieldLabel [for]="'subcategory-' + i">
+                          Subcategoría {{ i + 1 }}
+                        </label>
+                        <input
+                          hlmInput
+                          [id]="'subcategory-' + i"
+                          type="text"
+                          [formControl]="control"
+                          placeholder="Ej. Camisas"
+                          autocomplete="off"
+                        />
+                        <hlm-field-error validator="required">
+                          El nombre de la subcategoría es obligatorio.
+                        </hlm-field-error>
+                      </div>
+
+                      <button
+                        hlmBtn
+                        type="button"
+                        variant="destructive"
+                        size="icon"
+                        class="mt-6"
+                        [disabled]="loading()"
+                        (click)="removeSubCategory(i)"
+                      >
+                        <ng-icon name="lucideTrash2" aria-hidden="true" />
+                        <span class="sr-only">Quitar subcategoría {{ i + 1 }}</span>
+                      </button>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          }
+        </div>
+
+        <div hlmSeparator></div>
+
+        @if (error()) {
+          <p class="text-destructive text-sm" role="alert">{{ error() }}</p>
+        }
+
+        <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          @if (categoryEditingId() !== null) {
+            <button
+              hlmBtn
+              type="button"
+              variant="outline"
+              [disabled]="loading()"
+              (click)="resetCategoryForm()"
+            >
+              Cancelar
+            </button>
+            <button hlmBtn type="submit" [disabled]="loading()">
+              <ng-icon name="lucideSave" aria-hidden="true" />
+              Guardar cambios
+            </button>
+          } @else {
+            <button
+              hlmBtn
+              type="button"
+              variant="outline"
+              [disabled]="loading()"
+              (click)="resetCategoryForm()"
+            >
+              Limpiar
+            </button>
+            <button hlmBtn type="submit" [disabled]="loading()">
+              <ng-icon name="lucidePlus" aria-hidden="true" />
+              Registrar categoría
+            </button>
+          }
+        </div>
+      </form>
+    </div>
+  </hlm-card>
+
+  <!--! TABLA PARA MOSTRAR LAS CATEGORIAS REGISTRADAS -->
+  <div class="bg-[#FFFFFF] p-4 md:mx-4 rounded-[12px]">
+    <div hlmTableContainer>
+      <table hlmTable>
+        <thead hlmTableHeader>
+          <tr hlmTableRow>
+            <th hlmTableHead>ID</th>
+            <th hlmTableHead>Categoría</th>
+            <th hlmTableHead>Subcategorías</th>
+            <th hlmTableHead>Acciones</th>
+          </tr>
+        </thead>
+        <tbody hlmTableBody>
+          @for (cat of categories(); track cat.id) {
+            <tr hlmTableRow>
+              <td hlmTableCell>{{ cat.id }}</td>
+              <td hlmTableCell>{{ cat.name }}</td>
+              <td hlmTableCell>
+                <span hlmBadge class="bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300">
+                  {{ cat.subCategories.length ?? 0 }} elementos
+                </span>
+              </td>
+              <td hlmTableCell>
+                <button hlmBtn variant="ghost" [hlmDropdownMenuTrigger]="acciones">
+                  <ng-icon name="lucideMoreHorizontal" aria-hidden="true" />
+                  <span class="sr-only">Abrir menú</span>
+                </button>
+              </td>
+            </tr>
+
+            <ng-template #acciones>
+              <hlm-dropdown-menu>
+                <button hlmDropdownMenuItem type="button" (click)="editCategory(cat)">
+                  Editar
+                </button>
+                <button hlmDropdownMenuItem type="button" (click)="goToSubcategories(cat)">
+                  Subcategorías
+                </button>
+                <hlm-dropdown-menu-separator />
+                <button
+                  hlmDropdownMenuItem
+                  type="button"
+                  variant="destructive"
+                  (click)="deleteCategory(cat)"
+                >
+                  Eliminar
+                </button>
+              </hlm-dropdown-menu>
+            </ng-template>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

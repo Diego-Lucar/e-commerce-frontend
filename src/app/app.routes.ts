@@ -1,3 +1,83 @@
 import { Routes } from '@angular/router';
+import { AdminLayoutComponent } from './layout/admin-layout/admin-layout.component';
+import { authGuard } from './core/guards/auth.guard';
+import { adminChildGuard, adminGuard } from './core/guards/admin.guard';
 
-export const routes: Routes = [];
+export const routes: Routes = [
+  {
+    path: '',
+    component: AdminLayoutComponent,
+    canActivate: [authGuard, adminGuard],
+    canActivateChild: [adminChildGuard],
+    children: [
+      {
+        path: 'inicio',
+        loadComponent: () =>
+          import('./components/admin/admin-home/admin-home.component').then(
+            (e) => e.AdminHomeComponent,
+          ),
+      },
+      {
+        path: 'colores',
+        loadComponent: () =>
+          import('./components/admin/admin-colors/admin-colors.component').then(
+            (e) => e.AdminColorsComponent,
+          ),
+      },
+      {
+        path: 'tallas',
+        loadComponent: () =>
+          import('./components/admin/admin-sizes/admin-sizes.component').then(
+            (e) => e.AdminSizesComponent,
+          ),
+      },
+      {
+        path: 'productos',
+        loadComponent: () =>
+          import('./components/admin/admin-products/admin-products.component').then(
+            (e) => e.AdminProductsComponent,
+          ),
+      },
+      {
+        path: 'pedidos',
+        loadComponent: () =>
+          import('./components/admin/admin-orders/admin-orders.component').then(
+            (e) => e.AdminOrdersComponent,
+          ),
+      },
+      {
+        path: 'categorias',
+        loadComponent: () =>
+          import('./components/admin/admin-categories/admin-categories.component').then(
+            (e) => e.AdminCategoriesComponent,
+          ),
+      },
+      {
+        path: 'categorias/:categoryId/subcategorias',
+        loadComponent: () =>
+          import('./components/admin/admin-subcategories/admin-subcategories.component').then(
+            (e) => e.AdminSubcategoriesComponent,
+          ),
+      },
+      {
+        path: 'banners',
+        loadComponent: () =>
+          import('./components/admin/admin-banner/admin-banner.component').then(
+            (e) => e.AdminBannerComponent,
+          ),
+      },
+    ],
+  },
+  {
+    path: 'login',
+    loadComponent: () =>
+      import('./components/ecommerce/login/login.component').then((e) => e.LoginComponent),
+  },
+  {
+    path: 'registro',
+    loadComponent: () =>
+      import('./components//ecommerce/registro/registro.component').then(
+        (e) => e.RegistroComponent,
+      ),
+  },
+];
