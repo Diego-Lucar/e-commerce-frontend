@@ -1,19 +1,17 @@
 import { CategoryInfo } from './category.model';
-import { SubCategory } from './subcategoy.model';
-
-export interface ProductPayload {
-  name: string;
-  description: string;
-  price: number;
-  categoryId: number;
-  subCategoryId: number;
-}
+import { SubCategoryInfo } from './subcategoy.model';
 
 export interface Product {
   id: number;
   name: string;
   description: string;
   price: number;
-  subCategoryInfo: SubCategory;
+  subCategory: SubCategoryInfo | null;
   categoryInfo: CategoryInfo;
+  images: ProductImage[];
+}
+
+export interface ProductImage {
+  id: number;
+  contentType: string;
 }

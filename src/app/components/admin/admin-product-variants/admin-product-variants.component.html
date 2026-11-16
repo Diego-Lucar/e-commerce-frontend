@@ -1,0 +1,378 @@
+<div #variantFormCard class="flex flex-col gap-4">
+  <!-- FORMULARIO PARA REGISTRAR VARIANTES -->
+  <hlm-card class="md:mx-4 rounded-[12px] bg-[#FFFFFF]">
+    <div hlmCardHeader>
+      <a routerLink="/productos" class="flex items-center gap-1.5 mb-2">
+        <ng-icon name="lucideArrowLeft" />
+        <span hlmFieldDescription>Regresar a productos</span>
+      </a>
+      @if (editingVariantId() !== null) {
+        <h2 hlmCardTitle>Editar variante</h2>
+        <p hlmCardDescription>
+          Actualiza la combinación de color y talla y modifica su inventario inicial.
+        </p>
+      } @else {
+        <h2 hlmCardTitle>Registrar variante</h2>
+        <p hlmCardDescription>
+          Crea una combinación de color y talla y define su inventario inicial.
+        </p>
+      }
+    </div>
+
+    <div hlmCardContent>
+      <form
+        [formGroup]="variantForm"
+        (ngSubmit)="onSubmit()"
+        novalidate
+        class="flex flex-col gap-6"
+        [attr.aria-busy]="loading()"
+      >
+        <div class="grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(280px,0.85fr)]">
+          <div hlmFieldGroup>
+            <div class="grid gap-5 sm:grid-cols-2">
+              <div hlmField>
+                <label hlmFieldLabel for="colorId">Color</label>
+                <hlm-select formControlName="colorId" [itemToString]="colorLabel">
+                  <hlm-select-trigger buttonId="colorId" class="w-full">
+                    <hlm-select-value placeholder="Selecciona un color" />
+                  </hlm-select-trigger>
+                  <hlm-select-content *hlmSelectPortal>
+                    @for (item of color(); track item.id) {
+                      <hlm-select-item [value]="item.id">
+                        <span class="flex items-center gap-2">
+                          <span
+                            aria-hidden="true"
+                            class="size-3.5 shrink-0 rounded-full border border-border/80"
+                            [style.background-color]="item.codigoHex"
+                          ></span>
+                          <span>{{ item.name }}</span>
+                        </span>
+                      </hlm-select-item>
+                    }
+                  </hlm-select-content>
+                </hlm-select>
+                <p hlmFieldDescription>Color asignado a esta combinación.</p>
+                <hlm-field-error validator="required">Selecciona un color.</hlm-field-error>
+              </div>
+
+              <div hlmField>
+                <label hlmFieldLabel for="sizeId">Talla</label>
+                <hlm-select formControlName="sizeId" [itemToString]="sizeLabel">
+                  <hlm-select-trigger buttonId="sizeId" class="w-full">
+                    <hlm-select-value placeholder="Selecciona una talla" />
+                  </hlm-select-trigger>
+                  <hlm-select-content *hlmSelectPortal>
+                    @for (item of size(); track item.id) {
+                      <hlm-select-item [value]="item.id">{{ item.name }}</hlm-select-item>
+                    }
+                  </hlm-select-content>
+                </hlm-select>
+                <p hlmFieldDescription>Talla asignada a esta combinación.</p>
+                <hlm-field-error validator="required">Selecciona una talla.</hlm-field-error>
+              </div>
+
+              <div hlmField>
+                <label hlmFieldLabel for="stock">Stock</label>
+                <div hlmInputGroup>
+                  <span hlmInputGroupAddon align="inline-start">
+                    <ng-icon name="lucideBoxes" aria-hidden="true" />
+                  </span>
+                  <input
+                    hlmInputGroupInput
+                    id="stock"
+                    type="number"
+                    formControlName="stock"
+                    min="0"
+                    step="1"
+                    inputmode="numeric"
+                    required
+                  />
+                </div>
+                <p hlmFieldDescription>Unidades disponibles para esta variante.</p>
+                <hlm-field-error validator="required">El stock es obligatorio.</hlm-field-error>
+                <hlm-field-error validator="min">El stock no puede ser negativo.</hlm-field-error>
+              </div>
+
+              <div hlmField>
+                <label hlmFieldLabel for="minStock">Stock mínimo</label>
+                <div hlmInputGroup>
+                  <span hlmInputGroupAddon align="inline-start">
+                    <ng-icon
+                      name="lucideTriangleAlert"
+                      class="text-amber-600 dark:text-amber-400"
+                      aria-hidden="true"
+                    />
+                  </span>
+                  <input
+                    hlmInputGroupInput
+                    id="minStock"
+                    type="number"
+                    formControlName="minStock"
+                    min="0"
+                    step="1"
+                    inputmode="numeric"
+                    required
+                  />
+                </div>
+                <p hlmFieldDescription>Umbral para alertar cuando el stock esté bajo.</p>
+                <hlm-field-error validator="required">
+                  El stock mínimo es obligatorio.
+                </hlm-field-error>
+                <hlm-field-error validator="min">
+                  El stock mínimo no puede ser negativo.
+                </hlm-field-error>
+              </div>
+            </div>
+          </div>
+
+          <aside
+            class="flex flex-col gap-4 self-start rounded-xl border border-border/70 bg-muted/20 p-4"
+            aria-labelledby="variant-preview-title"
+          >
+            @let chosenColor = selectedColor();
+            @let chosenSize = selectedSize();
+            @let currentStock = variantForm.controls.stock.value;
+            @let currentMinStock = variantForm.controls.minStock.value;
+
+            <div>
+              <h3 id="variant-preview-title" class="text-sm font-medium text-foreground">
+                Vista previa
+              </h3>
+              <p class="mt-0.5 text-xs text-muted-foreground">
+                Así se identificará en el inventario.
+              </p>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <span
+                class="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-background"
+              >
+                @if (chosenColor) {
+                  <span class="size-full" [style.background-color]="chosenColor.codigoHex"></span>
+                } @else {
+                  <ng-icon
+                    name="lucidePalette"
+                    class="size-5 text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                }
+              </span>
+              <div class="min-w-0">
+                <p class="truncate text-sm font-medium text-foreground">
+                  {{ chosenColor?.name ?? 'Color pendiente' }}
+                </p>
+                <div class="mt-1 flex flex-wrap items-center gap-1.5">
+                  @if (chosenSize) {
+                    <span hlmBadge variant="outline">{{ chosenSize.name }}</span>
+                  } @else {
+                    <span hlmBadge variant="outline" class="text-muted-foreground">
+                      Talla pendiente
+                    </span>
+                  }
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 border-t border-border/60 pt-3">
+              <div>
+                <p class="text-[11px] text-muted-foreground">Stock</p>
+                <p class="text-sm font-medium tabular-nums text-foreground">{{ currentStock }}</p>
+              </div>
+              <div>
+                <p class="text-[11px] text-muted-foreground">Mínimo</p>
+                <p class="text-sm font-medium tabular-nums text-foreground">
+                  {{ currentMinStock }}
+                </p>
+              </div>
+            </div>
+
+            @if (
+              variantForm.dirty &&
+              currentStock <= currentMinStock &&
+              (currentStock > 0 || currentMinStock > 0)
+            ) {
+              <p
+                class="flex items-start gap-1.5 text-xs text-amber-700 dark:text-amber-400"
+                role="status"
+              >
+                <ng-icon
+                  name="lucideTriangleAlert"
+                  class="mt-0.5 size-3.5 shrink-0"
+                  aria-hidden="true"
+                />
+                El stock está en o por debajo del mínimo.
+              </p>
+            }
+          </aside>
+        </div>
+
+        <div hlmSeparator></div>
+
+        @if (error()) {
+          <div
+            class="flex items-start gap-2 rounded-lg border border-destructive/20 bg-destructive/5 px-3 py-2.5 text-sm text-destructive"
+            role="alert"
+          >
+            <ng-icon name="lucideInfo" class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            <span>{{ error() }}</span>
+          </div>
+        }
+
+        <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          @if (editingVariantId() !== null) {
+            <button
+              hlmBtn
+              type="button"
+              variant="outline"
+              [disabled]="loading()"
+              (click)="resetForm()"
+            >
+              Cancelar
+            </button>
+            <button hlmBtn type="submit" [disabled]="loading()">
+              <ng-icon name="lucidePackagePlus" aria-hidden="true" />
+              Guardar camnbios
+            </button>
+          } @else {
+            <button
+              hlmBtn
+              type="button"
+              variant="outline"
+              [disabled]="loading()"
+              (click)="resetForm()"
+            >
+              Limpiar
+            </button>
+            <button hlmBtn type="submit" [disabled]="loading()">
+              <ng-icon name="lucidePackagePlus" aria-hidden="true" />
+              Crear variante
+            </button>
+          }
+        </div>
+      </form>
+    </div>
+  </hlm-card>
+  <section class="rounded-[12px] bg-[#FFFFFF] p-4 md:mx-4" aria-labelledby="variants-table-title">
+    <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
+      <div>
+        <h2 id="variants-table-title" class="text-base font-semibold text-foreground">
+          Variantes registradas
+        </h2>
+        <p class="mt-0.5 text-sm text-muted-foreground">
+          Revisa las combinaciones de color y talla y su disponibilidad.
+        </p>
+      </div>
+      @if (variant().length > 0) {
+        <span
+          class="inline-flex shrink-0 items-center rounded-full border border-border bg-background px-2.5 py-1 text-xs font-medium text-muted-foreground"
+        >
+          {{ variant().length }} {{ variant().length === 1 ? 'variante' : 'variantes' }}
+        </span>
+      }
+    </div>
+
+    <div hlmTableContainer>
+      <table hlmTable>
+        <caption hlmCaption class="sr-only">
+          Variantes registradas del producto
+        </caption>
+        <thead hlmTableHeader>
+          <tr hlmTableRow>
+            <th hlmTableHead scope="col">Color</th>
+            <th hlmTableHead scope="col">Talla</th>
+            <th hlmTableHead scope="col">Stock</th>
+            <th hlmTableHead scope="col">Stock mínimo</th>
+            <th hlmTableHead scope="col" class="">Acciones</th>
+          </tr>
+        </thead>
+        <tbody hlmTableBody>
+          @if (variant().length === 0) {
+            <tr hlmTableRow class="hover:bg-transparent">
+              <td hlmTableCell colspan="5" class="py-12 text-center whitespace-normal">
+                <div class="mx-auto flex max-w-sm flex-col items-center gap-1">
+                  <span class="flex size-11 items-center justify-center rounded-full bg-muted">
+                    <ng-icon
+                      name="lucidePalette"
+                      class="size-5 text-muted-foreground"
+                      aria-hidden="true"
+                    />
+                  </span>
+                  <p class="mt-2 text-sm font-medium text-foreground">Todavía no hay variantes</p>
+                  <p class="text-sm text-muted-foreground">
+                    Registra la primera combinación desde el formulario de arriba.
+                  </p>
+                </div>
+              </td>
+            </tr>
+          } @else {
+            @for (v of variant(); track v.id) {
+              <tr hlmTableRow>
+                <td hlmTableCell>
+                  <div class="flex items-center gap-3">
+                    <span
+                      class="size-8 shrink-0 rounded-full border border-border/80 shadow-inner"
+                      [style.background-color]="v.color.codigoHex"
+                      aria-hidden="true"
+                    ></span>
+                    <div class="min-w-0">
+                      <p class="truncate font-medium text-foreground">{{ v.color.name }}</p>
+                      <p class="font-mono text-xs uppercase tracking-wide text-muted-foreground">
+                        {{ v.color.codigoHex }}
+                      </p>
+                    </div>
+                  </div>
+                </td>
+                <td hlmTableCell>
+                  <div class="flex items-center gap-2">
+                    <span hlmBadge variant="outline" class="min-w-9 justify-center">
+                      {{ v.size.name }}
+                    </span>
+                    <span class="text-xs text-muted-foreground">
+                      {{ v.size.type === 'NUMERICA' ? 'Numérica' : 'Alfabética' }}
+                    </span>
+                  </div>
+                </td>
+                <td hlmTableCell>
+                  <span class="font-medium text-foreground">{{ v.stock }}</span>
+                </td>
+                <td hlmTableCell>
+                  <div class="flex items-center gap-1.5">
+                    <ng-icon
+                      name="lucideTriangleAlert"
+                      class="size-3.5 text-muted-foreground"
+                      aria-hidden="true"
+                    />
+                    <span class="tabular-nums text-foreground">{{ v.minStock }}</span>
+                  </div>
+                </td>
+                <td hlmTableCell class="">
+                  <button
+                    hlmBtn
+                    variant="ghost"
+                    size="icon-sm"
+                    type="button"
+                    [hlmDropdownMenuTrigger]="menu"
+                    [attr.aria-label]="
+                      'Abrir acciones de la variante ' + v.color.name + ' talla ' + v.size.name
+                    "
+                  >
+                    <ng-icon name="lucideMoreHorizontal" aria-hidden="true" />
+                  </button>
+                </td>
+              </tr>
+              <ng-template #menu>
+                <hlm-dropdown-menu>
+                  <button hlmDropdownMenuItem (click)="editVariant(v)">Editar</button>
+                  <hlm-dropdown-menu-separator />
+                  <button hlmDropdownMenuItem variant="destructive" (click)="deleteVariant(v.id)">
+                    Eliminar
+                  </button>
+                </hlm-dropdown-menu>
+              </ng-template>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

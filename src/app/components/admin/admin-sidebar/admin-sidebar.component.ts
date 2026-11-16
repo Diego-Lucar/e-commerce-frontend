@@ -62,14 +62,14 @@ export class AdminSidebarComponent {
       url: '/productos',
     },
     {
+      title: 'Banners',
+      icon: 'lucideImagePlay',
+      url: '/banners',
+    },
+    {
       title: 'Pedidos',
       icon: 'lucideStore',
       url: '/pedidos',
     },
-    {
-      title: 'Banners',
-      icon: 'lucideImagePlay',
-      url: '/banners',
-    }
   ];
 }

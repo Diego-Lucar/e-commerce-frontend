@@ -1,1 +1,437 @@
-<p>admin-products works!</p>
+<div #productFormCard class="flex flex-col gap-4">
+  <hlm-card class="md:mx-4 rounded-[12px] bg-[#FFFFFF]">
+    <div hlmCardHeader>
+      <h2 hlmCardTitle>{{ editingId() !== null ? 'Editar producto' : 'Registrar producto' }}</h2>
+      <p hlmCardDescription>
+        @if (editingId() !== null) {
+          Actualiza la información del producto. Si no seleccionas imágenes nuevas, se conservarán
+          las actuales.
+        } @else {
+          Completa la información del producto y añade al menos una imagen para publicarlo en el
+          catálogo.
+        }
+      </p>
+    </div>
+
+    <div hlmCardContent>
+      <form
+        [formGroup]="productForm"
+        (ngSubmit)="onSubmit()"
+        novalidate
+        class="flex flex-col gap-6"
+      >
+        <div class="grid gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(300px,0.85fr)]">
+          <div hlmFieldGroup>
+            <div class="grid gap-5 sm:grid-cols-2">
+              <div hlmField>
+                <label hlmFieldLabel for="name">Nombre del producto</label>
+                <input
+                  hlmInput
+                  id="name"
+                  type="text"
+                  formControlName="name"
+                  placeholder="Ej. Camiseta oversize de algodón"
+                  autocomplete="off"
+                  maxlength="120"
+                  required
+                />
+                <p hlmFieldDescription>Nombre visible en el catálogo.</p>
+                <hlm-field-error validator="required">
+                  El nombre del producto es obligatorio.
+                </hlm-field-error>
+                <hlm-field-error validator="minlength">
+                  El nombre debe tener al menos 3 caracteres.
+                </hlm-field-error>
+                <hlm-field-error validator="maxlength">
+                  El nombre no puede superar los 120 caracteres.
+                </hlm-field-error>
+              </div>
+
+              <div hlmField>
+                <label hlmFieldLabel for="price">Precio</label>
+                <div hlmInputGroup>
+                  <span hlmInputGroupAddon align="inline-start">
+                    <span hlmInputGroupText>S/</span>
+                  </span>
+                  <input
+                    hlmInputGroupInput
+                    id="price"
+                    type="number"
+                    formControlName="price"
+                    min="0.01"
+                    step="0.01"
+                    inputmode="decimal"
+                    placeholder="0.00"
+                    required
+                  />
+                </div>
+                <p hlmFieldDescription>Precio de venta del producto.</p>
+                <hlm-field-error validator="required">El precio es obligatorio.</hlm-field-error>
+                <hlm-field-error validator="min"> Ingresa un precio mayor a 0. </hlm-field-error>
+              </div>
+
+              <div hlmField>
+                <label hlmFieldLabel for="categoryId">Categoría</label>
+                <hlm-select formControlName="categoryId" [itemToString]="categoryLabel">
+                  <hlm-select-trigger buttonId="categoryId" class="w-full">
+                    <hlm-select-value placeholder="Selecciona una categoría" />
+                  </hlm-select-trigger>
+                  <hlm-select-content *hlmSelectPortal>
+                    @for (category of categories(); track category.id) {
+                      <hlm-select-item [value]="category.id">{{ category.name }}</hlm-select-item>
+                    }
+                  </hlm-select-content>
+                </hlm-select>
+                <p hlmFieldDescription>Define dónde se agrupa el producto.</p>
+                <hlm-field-error validator="required"> Selecciona una categoría. </hlm-field-error>
+              </div>
+
+              <div hlmField>
+                <label hlmFieldLabel for="subCategoryId">Subcategoría</label>
+                <hlm-select formControlName="subCategoryId" [itemToString]="subCategoryLabel">
+                  <hlm-select-trigger buttonId="subCategoryId" class="w-full">
+                    <hlm-select-value
+                      [placeholder]="
+                        productForm.controls.categoryId.value
+                          ? 'Selecciona una subcategoría'
+                          : 'Primero elige una categoría'
+                      "
+                    />
+                  </hlm-select-trigger>
+                  <hlm-select-content *hlmSelectPortal>
+                    @for (subCategory of subCategories(); track subCategory.id) {
+                      <hlm-select-item [value]="subCategory.id">
+                        {{ subCategory.name }}
+                      </hlm-select-item>
+                    }
+                  </hlm-select-content>
+                </hlm-select>
+                <p hlmFieldDescription>Opcional. Se filtra según la categoría.</p>
+              </div>
+            </div>
+
+            <div hlmField>
+              <label hlmFieldLabel for="description">Descripción</label>
+              <div hlmInputGroup>
+                <textarea
+                  hlmInputGroupTextarea
+                  id="description"
+                  formControlName="description"
+                  rows="5"
+                  maxlength="500"
+                  placeholder="Describe los materiales, las medidas y los detalles del producto."
+                  required
+                ></textarea>
+                <span hlmInputGroupAddon align="block-end" class="border-t border-border/60">
+                  <span hlmInputGroupText class="ml-auto text-[11px]">
+                    {{ productForm.controls.description.value.length }}/500
+                  </span>
+                </span>
+              </div>
+              <p hlmFieldDescription>Incluye la información que necesita el cliente.</p>
+              <hlm-field-error validator="required">
+                La descripción es obligatoria.
+              </hlm-field-error>
+              <hlm-field-error validator="minlength">
+                La descripción debe tener al menos 10 caracteres.
+              </hlm-field-error>
+              <hlm-field-error validator="maxlength">
+                La descripción no puede superar los 500 caracteres.
+              </hlm-field-error>
+            </div>
+          </div>
+
+          <div
+            class="flex flex-col gap-4 self-start rounded-xl border border-border/70 bg-muted/20 p-4"
+          >
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <span hlmFieldTitle>Imágenes</span>
+                <p hlmFieldDescription>
+                  @if (editingId() !== null) {
+                    Opcional, máximo 5 MB por archivo.
+                  } @else {
+                    Al menos una imagen, máximo 5 MB por archivo.
+                  }
+                </p>
+              </div>
+              @if (previews().length > 0) {
+                <span
+                  class="inline-flex shrink-0 items-center rounded-full border border-border bg-background px-2.5 py-1 text-xs font-medium text-muted-foreground"
+                >
+                  {{ previews().length }}
+                  {{ previews().length === 1 ? 'imagen' : 'imágenes' }}
+                </span>
+              }
+            </div>
+
+            <label
+              for="images"
+              class="group relative flex cursor-pointer flex-col items-center gap-3 rounded-xl border border-dashed border-border bg-background/60 px-4 py-6 text-center transition-colors hover:border-sky-500/40 hover:bg-sky-500/3 focus-within:border-sky-500/60 focus-within:ring-[3px] focus-within:ring-sky-500/15"
+              [class.pointer-events-none]="loading()"
+              [class.opacity-60]="loading()"
+            >
+              <span
+                class="flex size-11 items-center justify-center rounded-full bg-sky-50 text-sky-600 ring-1 ring-sky-100 dark:bg-sky-950/50 dark:text-sky-300 dark:ring-sky-900"
+              >
+                <ng-icon name="lucideImagePlus" class="size-5" aria-hidden="true" />
+              </span>
+              <span class="flex flex-col gap-0.5">
+                <span class="text-sm font-medium">
+                  {{ previews().length ? 'Cambiar imágenes' : 'Selecciona imágenes' }}
+                </span>
+                <span class="text-xs text-muted-foreground">
+                  Puedes seleccionar varias a la vez.
+                </span>
+              </span>
+              <span
+                class="inline-flex h-8 items-center justify-center rounded-lg border border-border bg-background px-3 text-xs font-medium text-foreground transition-colors group-hover:bg-muted"
+              >
+                Examinar
+              </span>
+              <input
+                #fileInput
+                id="images"
+                type="file"
+                multiple
+                accept="image/*"
+                class="absolute inset-0 cursor-pointer opacity-0"
+                [disabled]="loading()"
+                [attr.aria-invalid]="
+                  productForm.controls.images.touched && productForm.controls.images.invalid
+                "
+                aria-describedby="images-help"
+                (change)="onFileSelected($event)"
+              />
+            </label>
+
+            <p id="images-help" class="text-xs text-muted-foreground">
+              @if (editingId() !== null) {
+                Si seleccionas imágenes nuevas, reemplazarán a todas las actuales.
+              } @else {
+                La primera imagen se usará como principal.
+              }
+            </p>
+
+            @if (previews().length > 0) {
+              <div class="grid grid-cols-2 gap-3">
+                @for (preview of previews(); track preview; let i = $index) {
+                  <div class="overflow-hidden rounded-lg border border-border bg-background">
+                    <img
+                      [src]="preview"
+                      alt=""
+                      class="aspect-square w-full object-cover"
+                      loading="lazy"
+                    />
+                    <div
+                      class="flex items-center justify-between gap-1.5 border-t border-border/70 px-2 py-1.5"
+                    >
+                      @if (productForm.controls.images.value?.[i]; as file) {
+                        <p class="min-w-0 truncate text-[11px] text-muted-foreground">
+                          {{ file.name }}
+                        </p>
+                      } @else {
+                        <p class="text-[11px] text-muted-foreground">Imagen {{ i + 1 }}</p>
+                      }
+                      <button
+                        type="button"
+                        class="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive/30"
+                        (click)="removeImage(i)"
+                        [attr.aria-label]="'Quitar imagen ' + (i + 1)"
+                      >
+                        <ng-icon name="lucideTrash2" class="size-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                }
+              </div>
+            } @else if (existingImages().length > 0) {
+              <div class="grid grid-cols-2 gap-3">
+                @for (image of existingImages(); track image.id) {
+                  <div class="overflow-hidden rounded-lg border border-border bg-background">
+                    <img
+                      [src]="imageUrl(image.id)"
+                      alt=""
+                      class="aspect-square w-full object-cover"
+                      loading="lazy"
+                    />
+                    <p class="px-2 py-1.5 text-center text-[11px] text-muted-foreground">
+                      Imagen actual
+                    </p>
+                  </div>
+                }
+              </div>
+            }
+
+            @if (
+              editingId() === null &&
+              productForm.controls.images.touched &&
+              productForm.controls.images.hasError('minlength')
+            ) {
+              <p class="text-sm text-destructive" role="alert">Selecciona al menos una imagen.</p>
+            }
+          </div>
+        </div>
+
+        <div hlmSeparator></div>
+
+        @if (error()) {
+          <div
+            class="flex items-start gap-2 rounded-lg border border-destructive/20 bg-destructive/5 px-3 py-2.5 text-sm text-destructive"
+            role="alert"
+          >
+            <ng-icon name="lucideInfo" class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            <span>{{ error() }}</span>
+          </div>
+        }
+
+        <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <button
+            hlmBtn
+            type="button"
+            variant="outline"
+            [disabled]="loading()"
+            (click)="resetForm()"
+          >
+            {{ editingId() !== null ? 'Cancelar' : 'Limpiar' }}
+          </button>
+          <button hlmBtn type="submit" [disabled]="loading()">
+            <ng-icon
+              [name]="editingId() !== null ? 'lucideSave' : 'lucidePackagePlus'"
+              aria-hidden="true"
+            />
+            {{ editingId() !== null ? 'Guardar cambios' : 'Guardar producto' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </hlm-card>
+  <!--! TABLA PARA MOSTRAR LOS PRODUCTOS REGISTRADOS -->
+  <div class="rounded-[12px] bg-[#FFFFFF] p-4 md:mx-4">
+    <div hlmTableContainer>
+      <table hlmTable>
+        <caption hlmTableCaption class="sr-only">
+          Productos registrados
+        </caption>
+        <thead hlmTableHeader>
+          <tr hlmTableRow>
+            <th hlmTableHead class="w-16">ID</th>
+            <th hlmTableHead>Producto</th>
+            <th hlmTableHead>Categoría</th>
+            <th hlmTableHead>Precio</th>
+            <th hlmTableHead>Imágenes</th>
+            <th hlmTableHead class="w-16 text-end">Acciones</th>
+          </tr>
+        </thead>
+        <tbody hlmTableBody>
+          <!-- Bloque que se muestra cuando no hay productos -->
+          @if (products().length === 0) {
+            <tr hlmTableRow class="hover:bg-transparent">
+              <td hlmTableCell colspan="6" class="py-12 text-center">
+                <div class="flex flex-col items-center gap-1 whitespace-normal">
+                  <span class="flex size-11 items-center justify-center rounded-full bg-muted">
+                    <ng-icon
+                      name="lucidePackage"
+                      class="text-muted-foreground"
+                      aria-hidden="true"
+                    />
+                  </span>
+                  <p class="mt-2 text-sm font-medium text-foreground">Todavía no hay productos</p>
+                  <p class="text-sm text-muted-foreground">
+                    Registra el primero desde el formulario de arriba.
+                  </p>
+                </div>
+              </td>
+            </tr>
+          } @else {
+            @for (product of products(); track product.id) {
+              <tr hlmTableRow>
+                <td hlmTableCell class="text-muted-foreground tabular-nums">
+                  {{ product.id }}
+                </td>
+                <td hlmTableCell>
+                  <div class="flex items-center gap-3">
+                    <hlm-avatar size="lg">
+                      @if (thumbnail(product)) {
+                        <img hlmAvatarImage [src]="thumbnail(product)" alt="" />
+                      }
+                      <span hlmAvatarFallback>
+                        <ng-icon name="lucidePackage" aria-hidden="true" />
+                      </span>
+                    </hlm-avatar>
+
+                    <div class="min-w-0 max-w-80">
+                      <p class="truncate font-medium text-foreground">{{ product.name }}</p>
+                      <p
+                        class="truncate text-xs text-muted-foreground"
+                        [title]="product.description"
+                      >
+                        {{ product.description }}
+                      </p>
+                    </div>
+                  </div>
+                </td>
+                <td hlmTableCell>
+                  <div class="flex flex-col items-start gap-1 whitespace-normal">
+                    <span
+                      hlmBadge
+                      class="bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300"
+                      >{{ product.categoryInfo.name }}</span
+                    >
+                    @if (product.subCategory) {
+                      <span class="text-xs text-muted-foreground">
+                        {{ product.subCategory.name }}
+                      </span>
+                    }
+                  </div>
+                </td>
+                <td hlmTableCell class="font-medium tabular-nums">
+                  {{ product.price | currency: 'PEN' : 'S/ ' : '1.2-2' }}
+                </td>
+                <td hlmTableCell>
+                  <span hlmBadge variant="outline">
+                    <ng-icon name="lucideImages" aria-hidden="true" />
+                    {{ product.images.length }}
+                  </span>
+                </td>
+                <td hlmTableCell class="">
+                  <button
+                    hlmBtn
+                    variant="ghost"
+                    size="icon-sm"
+                    [hlmDropdownMenuTrigger]="menu"
+                    [attr.aria-label]="'Abrir acciones de ' + product.name"
+                  >
+                    <ng-icon name="lucideMoreHorizontal" aria-hidden="true" />
+                  </button>
+                </td>
+              </tr>
+
+              <ng-template #menu>
+                <hlm-dropdown-menu>
+                  <button hlmDropdownMenuItem type="button" (click)="editProduct(product)">
+                    <ng-icon name="lucidePencil" aria-hidden="true" />
+                    Editar
+                  </button>
+                  <button type="button" hlmDropdownMenuItem (click)="goToVariants(product)">
+                    <ng-icon name="lucideGroup"/>
+                    Variantes</button>
+                  <hlm-dropdown-menu-separator />
+                  <button
+                    hlmDropdownMenuItem
+                    type="button"
+                    variant="destructive"
+                    (click)="deleteProduct(product.id)"
+                  >
+                    <ng-icon name="lucideTrash2" aria-hidden="true" />
+                    Eliminar
+                  </button>
+                </hlm-dropdown-menu>
+              </ng-template>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

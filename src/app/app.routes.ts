@@ -39,6 +39,11 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'productos/:productId/variantes',
+        loadComponent: () => import('./components/admin/admin-product-variants/admin-product-variants.component').then((e)=>e.AdminProductVariantsComponent)
+      }
+      ,
+      {
         path: 'pedidos',
         loadComponent: () =>
           import('./components/admin/admin-orders/admin-orders.component').then(
