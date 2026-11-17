@@ -44,7 +44,8 @@
       "@spartan-ng/helm/tooltip": ["./src/app/shared/components/ui/tooltip/src/index.ts"],
       "@spartan-ng/helm/typography": ["./src/app/shared/components/ui/typography/src/index.ts"],
       "@spartan-ng/helm/utils": ["./src/app/shared/components/ui/utils/src/index.ts"],
-      "@spartan-ng/helm/avatar": ["./src/app/shared/components/ui/avatar/src/index.ts"]
+      "@spartan-ng/helm/avatar": ["./src/app/shared/components/ui/avatar/src/index.ts"],
+      "@spartan-ng/helm/carousel": ["./src/app/shared/components/ui/carousel/src/index.ts"]
     }
   },
   "angularCompilerOptions": {
