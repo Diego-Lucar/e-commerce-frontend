@@ -63,7 +63,7 @@ const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
       lucidePencil,
       lucideSave,
       lucideTrash2,
-      lucideGroup
+      lucideGroup,
     }),
   ],
   styles: ``,
@@ -102,7 +102,7 @@ export class AdminProductsComponent {
   // URL pública de una imagen existente, usada en el formulario al editar
   protected readonly imageUrl = (imageId: number): string => this.productService.imageUrl(imageId);
 
-  protected goToVariants(product: Product): void{
+  protected goToVariants(product: Product): void {
     this.router.navigate(['/productos', product.id, 'variantes']);
   }
 
@@ -145,14 +145,15 @@ export class AdminProductsComponent {
     this.catalogService.loadSubCategoriesByCategory(categoryId);
   }
 
-  //cargar los productos
+  ///cargar los productos
   protected loadProducts(): void {
     this.loading.set(true);
     this.error.set(null);
 
     this.productService.getAll().subscribe({
       next: (data) => {
-        this.products.set(data);
+        console.log('getAll →', data, 'es array:', Array.isArray(data));
+        this.products.set(Array.isArray(data) ? data : []);
         this.loading.set(false);
       },
       error: () => {
