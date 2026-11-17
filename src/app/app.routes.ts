@@ -2,8 +2,36 @@ import { Routes } from '@angular/router';
 import { AdminLayoutComponent } from './layout/admin-layout/admin-layout.component';
 import { authGuard } from './core/guards/auth.guard';
 import { adminChildGuard, adminGuard } from './core/guards/admin.guard';
+import { EcommerceLayoutComponent } from './layout/ecommerce-layout/ecommerce-layout.component';
 
 export const routes: Routes = [
+  {
+    path: '',
+    component: EcommerceLayoutComponent,
+    children: [
+      {
+        path: '',
+        loadComponent: () =>
+          import('./components/ecommerce/store-page/store-page.component').then(
+            (e) => e.StorePageComponent,
+          ),
+      },
+      {
+        path: 'tienda',
+        loadComponent: () =>
+          import('./components/ecommerce/store-page/store-page.component').then(
+            (e) => e.StorePageComponent,
+          ),
+      },
+      {
+        path: 'tienda/categoria/:categoryId',
+        loadComponent: () =>
+          import('./components/ecommerce/store-page/store-page.component').then(
+            (e) => e.StorePageComponent,
+          ),
+      },
+    ],
+  },
   {
     path: '',
     component: AdminLayoutComponent,
@@ -40,9 +68,11 @@ export const routes: Routes = [
       },
       {
         path: 'productos/:productId/variantes',
-        loadComponent: () => import('./components/admin/admin-product-variants/admin-product-variants.component').then((e)=>e.AdminProductVariantsComponent)
-      }
-      ,
+        loadComponent: () =>
+          import('./components/admin/admin-product-variants/admin-product-variants.component').then(
+            (e) => e.AdminProductVariantsComponent,
+          ),
+      },
       {
         path: 'pedidos',
         loadComponent: () =>
