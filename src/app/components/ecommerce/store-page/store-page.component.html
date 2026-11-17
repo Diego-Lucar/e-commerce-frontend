@@ -1,0 +1,79 @@
+@if (selectedCategory(); as category) {
+
+<section class="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+  <div class="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-stone-200 pb-5">
+
+    <div>
+      <p class="mb-2 text-sm text-stone-500">IMILLA / TIENDA</p>
+      <h1 class="font-serif text-3xl font-medium text-stone-900 sm:text-4xl">{{ category.name }}</h1>
+    </div>
+
+    <a class="text-sm text-stone-700 underline underline-offset-4" routerLink="/tienda">Ver toda la tienda</a>
+  </div>
+
+  @if (category.subCategories.length > 0) {
+  <nav aria-label="Subcategorías" class="mb-8 flex flex-wrap gap-2">
+    <a class="rounded-full border border-stone-300 px-4 py-2 text-sm text-stone-800 hover:bg-stone-100"
+      [routerLink]="['/tienda/categoria', category.id]">Todo</a>
+    @for (subcategory of category.subCategories; track subcategory.id) {
+    <a class="rounded-full border border-stone-300 px-4 py-2 text-sm text-stone-800 hover:bg-stone-100"
+      [routerLink]="['/tienda/categoria', category.id]" [queryParams]="{ subcategoria: subcategory.id }">{{
+      subcategory.name }}</a>
+    }
+  </nav>
+  }
+
+  @if (loadingProducts()) {
+  <p class="py-12 text-center text-stone-600" role="status">Cargando productos…</p>
+  } @else if (productError()) {
+  <p class="py-12 text-center text-stone-700" role="alert">{{ productError() }}</p>
+  } @else if (categoryProducts().length > 0) {
+  <app-store-product-grid [products]="categoryProducts()" />
+  } @else {
+  <p class="py-12 text-center text-stone-600">No hay productos en esta sección todavía.</p>
+  }
+</section>
+} @else {
+<app-store-banner />
+<section class="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+  <div class="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-stone-200 pb-5">
+    <div>
+      <p class="mb-2 text-sm text-stone-500">IMILLA</p>
+      <h1 class="font-serif text-3xl font-medium text-stone-900 sm:text-4xl">Compra la colección</h1>
+    </div>
+    <nav class="flex flex-wrap gap-x-5 gap-y-2" aria-label="Explorar categorías">
+      @for (category of categories(); track category.id) {
+      <a class="text-sm text-stone-700 hover:text-amber-800" [routerLink]="['/tienda/categoria', category.id]">{{
+        category.name }}</a>
+      }
+    </nav>
+  </div>
+
+  @if (loadingProducts()) {
+  <p class="py-12 text-center text-stone-600" role="status">Cargando productos…</p>
+  } @else if (productError()) {
+  <p class="py-12 text-center text-stone-700" role="alert">{{ productError() }}</p>
+  } @else if (products().length > 0) {
+  @if (categories().length === 0) {
+  <app-store-product-grid [products]="products()" />
+  } @else {
+  @for (category of categories(); track category.id) {
+  @if (productsByCategory().get(category.id); as categoryProducts) {
+  @if (categoryProducts.length > 0) {
+  <section class="mb-14">
+    <div class="mb-5 flex items-baseline justify-between border-b border-stone-200 pb-3">
+      <h2 class="font-serif text-2xl font-medium text-stone-900">{{ category.name }}</h2>
+      <a class="text-sm text-stone-700 underline underline-offset-4"
+        [routerLink]="['/tienda/categoria', category.id]">Ver todo</a>
+    </div>
+    <app-store-product-grid [products]="categoryProducts.slice(0, 4)" />
+  </section>
+  }
+  }
+  }
+  }
+  } @else {
+  <p class="py-12 text-center text-stone-600">Todavía no hay productos publicados.</p>
+  }
+</section>
+}
