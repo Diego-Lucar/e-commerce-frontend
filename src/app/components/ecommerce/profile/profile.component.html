@@ -1,0 +1,33 @@
+<p>profile works!</p>
+@if (auth.currentUser(); as user) {
+  <p>Welcome, {{ user.name }}!</p>
+  <p> {{user.role}} </p>
+
+}
+
+<form [formGroup]="addressForm" (ngSubmit)="onSubmit()" novalidate>
+  <label for="province">Provincia</label>
+  <input type="text" id="province" formControlName="province" />
+  <label for="department">Departamento</label>
+  <input type="text" id="department" formControlName="department" />
+  <label for="district">Distrito</label>
+  <input type="text" id="district" formControlName="district" />
+  <label for="streetAddress">Dirección</label>
+  <input type="text" id="streetAddress" formControlName="streetAddress" />
+  @if (editingId() !== null) {
+    <button type="submit" [disabled]="loading()">Guardar cambios</button>
+    <button type="submit" (click)="resetForm()" [disabled]="loading()">Cancelar</button>
+  } @else {
+    <button type="submit" [disabled]="loading()">Añadir dirección</button>
+    <button type="submit" (click)="resetForm()" [disabled]="loading()">Limpiar</button>
+  }
+</form>
+
+@if (address().length > 0) {
+  @for (ad of address(); track ad.id) {
+    <p>{{ ad.province }} - {{ ad.department }} - {{ ad.district }} - {{ ad.streetAddress }}</p>
+    <button type="button" (click)="editAddress(ad)">Editar</button>
+  }
+} @else {
+  <p>Sin direcciones guardadas</p>
+}

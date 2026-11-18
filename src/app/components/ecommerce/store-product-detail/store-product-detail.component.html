@@ -1,0 +1,55 @@
+<section class="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+  <a class="mb-6 inline-block text-sm text-stone-700 underline underline-offset-4" routerLink="/tienda">
+    Volver a la tienda
+  </a>
+
+  @if (loading()) {
+    <p class="py-12 text-center text-stone-600" role="status">Cargando detalle…</p>
+  } @else if (error()) {
+    <p class="py-12 text-center text-stone-700" role="alert">{{ error() }}</p>
+  } @else if (productDetail(); as product) {
+    <div class="grid gap-8 lg:grid-cols-2">
+      @if (product.images.length > 0) {
+        <img
+          class="aspect-[4/5] w-full bg-stone-100 object-cover"
+          [src]="imageUrl(product.images[0].id)"
+          [alt]="product.name"
+        />
+      } @else {
+        <div class="flex aspect-[4/5] items-center justify-center bg-stone-100 text-stone-500">
+          Sin imagen
+        </div>
+      }
+
+      <div>
+        <p class="text-sm text-stone-500">
+          {{ product.category.name }}
+          @if (product.subCategory) {
+            / {{ product.subCategory.name }}
+          }
+        </p>
+        <h1 class="mt-2 font-serif text-3xl font-medium text-stone-900">{{ product.name }}</h1>
+        <p class="mt-4 text-xl text-stone-800">
+          {{ product.price | currency: 'PEN' : 'S/ ' : '1.2-2' }}
+        </p>
+        <p class="mt-6 whitespace-pre-line text-sm leading-6 text-stone-600">
+          {{ product.description }}
+        </p>
+
+        @if (product.variants.length > 0) {
+          <div class="mt-8">
+            <h2 class="mb-3 text-sm font-semibold text-stone-900">Disponibles</h2>
+            <div class="flex flex-wrap gap-2">
+              @for (variant of product.variants; track variant.id) {
+                <span class="rounded-full border border-stone-300 px-3 py-1 text-sm text-stone-700">
+                  {{ variant.color.name }} - {{ variant.size.name }}
+                  ({{ variant.availableStock }} disponibles)
+                </span>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</section>

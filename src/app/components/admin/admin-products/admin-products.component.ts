@@ -103,7 +103,7 @@ export class AdminProductsComponent {
   protected readonly imageUrl = (imageId: number): string => this.productService.imageUrl(imageId);
 
   protected goToVariants(product: Product): void {
-    this.router.navigate(['/productos', product.id, 'variantes']);
+    this.router.navigate(['/dashboard/productos', product.id, 'variantes']);
   }
 
   //Fomrulario para crear un producto

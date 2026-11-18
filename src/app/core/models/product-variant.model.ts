@@ -7,6 +7,7 @@ export interface ProductVariant {
   size: SizeInfo;
   stock: number;
   minStock: number;
+  availableStock:number;
 }
 
 export interface ProductVariantPayload{

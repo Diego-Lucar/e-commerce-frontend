@@ -27,5 +27,18 @@ const checkAdminAccess = () => {
   return auth.isAuthenticated() ? router.createUrlTree(['/']) : router.createUrlTree(['/login']);
 }
 
-export const adminGuard: CanActivateFn = () => checkAdminAccess();
-export const adminChildGuard = () => checkAdminAccess();
+export const adminGuard: CanActivateFn = (_route, state) => {
+  if (!isPlatformBrowser(inject(PLATFORM_ID))) return true;
+
+  const auth = inject(AuthService);
+  const router = inject(Router);
+
+  if (auth.hasRole('ADMIN')) return true;
+  if (auth.isAuthenticated()) return router.createUrlTree(['/']);
+
+  return router.createUrlTree(['/login'], {
+    queryParams: { redirect: state.url },
+  });
+};
+
+export const adminChildGuard: CanActivateFn = () => checkAdminAccess();

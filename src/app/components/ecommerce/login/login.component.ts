@@ -39,10 +39,21 @@ export class LoginComponent {
     this.error.set(null);
 
     this.auth.login(this.form.getRawValue()).subscribe({
-      next: () => {
+      next: (session) => {
         this.loading.set(false);
         const redirect = this.route.snapshot.queryParamMap.get('redirect');
-        void this.router.navigateByUrl(redirect ?? '/');
+        const isSafeRedirect =
+          redirect?.startsWith('/') === true &&
+          !redirect.startsWith('//');
+
+        if (session.user.role !== 'ADMIN' && redirect?.startsWith('/dashboard') === true) {
+          void this.router.navigateByUrl('/');
+          return;
+        }
+
+        void this.router.navigateByUrl(
+          isSafeRedirect ? redirect : session.user.role === 'ADMIN' ? '/dashboard/inicio' : '/',
+        );
       },
       error: (err: HttpErrorResponse) => {
         this.loading.set(false);
