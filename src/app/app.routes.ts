@@ -30,14 +30,23 @@ export const routes: Routes = [
             (e) => e.StorePageComponent,
           ),
       },
+      {
+        path: 'tienda/producto/:productId/detalle',
+        loadComponent: () => import('./components/ecommerce/store-product-detail/store-product-detail.component').then((e)=>e.StoreProductDetailComponent),
+      }
     ],
   },
   {
-    path: '',
+    path: 'dashboard',
     component: AdminLayoutComponent,
     canActivate: [authGuard, adminGuard],
     canActivateChild: [adminChildGuard],
     children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        redirectTo: 'inicio',
+      },
       {
         path: 'inicio',
         loadComponent: () =>
@@ -113,6 +122,14 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./components//ecommerce/registro/registro.component').then(
         (e) => e.RegistroComponent,
+      ),
+  },
+  {
+    path: 'perfil',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./components/ecommerce/profile/profile.component').then(
+        (e) => e.ProfileComponent,
       ),
   },
 ];

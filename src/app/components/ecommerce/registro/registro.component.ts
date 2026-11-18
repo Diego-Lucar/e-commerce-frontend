@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { AuthService } from '../../../core/services/auth.service';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmButton } from '@spartan-ng/helm/button';
@@ -17,6 +17,7 @@ export class RegistroComponent {
   private readonly auth = inject(AuthService);
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   protected readonly loading = signal(false);
   protected readonly error = signal<string | null>(null);
@@ -41,8 +42,18 @@ export class RegistroComponent {
     this.auth.register(this.form.getRawValue()).subscribe({
       next: (session) => {
         this.loading.set(false);
+        const redirect = this.route.snapshot.queryParamMap.get('redirect');
+        const isSafeRedirect =
+          redirect?.startsWith('/') === true &&
+          !redirect.startsWith('//');
+
+        if (session.user.role !== 'ADMIN' && redirect?.startsWith('/dashboard') === true) {
+          void this.router.navigateByUrl('/');
+          return;
+        }
+
         void this.router.navigateByUrl(
-          session.user.role === 'ADMIN' ? '' : '/login',
+          isSafeRedirect ? redirect : session.user.role === 'ADMIN' ? '/dashboard/inicio' : '/',
         );
       },
       error: (err: HttpErrorResponse) => {

@@ -28,7 +28,7 @@ import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
       lucideStore,
       lucideShoppingBag,
       lucideLogOut,
-      lucideImagePlay
+      lucideImagePlay,
     }),
   ],
   styles: ``,
@@ -39,37 +39,37 @@ export class AdminSidebarComponent {
     {
       title: 'Inicio',
       icon: 'lucideHouse',
-      url: '/inicio',
+      url: '/dashboard/inicio',
     },
     {
       title: 'Categorias',
       icon: 'lucideCombine',
-      url: '/categorias',
+      url: '/dashboard/categorias',
     },
     {
       title: 'Colores',
       icon: 'lucidePalette',
-      url: '/colores',
+      url: '/dashboard/colores',
     },
     {
       title: 'Tallas',
       icon: 'lucideBlocks',
-      url: '/tallas',
+      url: '/dashboard/tallas',
     },
     {
       title: 'Productos',
       icon: 'lucidePackageOpen',
-      url: '/productos',
+      url: '/dashboard/productos',
     },
     {
       title: 'Banners',
       icon: 'lucideImagePlay',
-      url: '/banners',
+      url: '/dashboard/banners',
     },
     {
       title: 'Pedidos',
       icon: 'lucideStore',
-      url: '/pedidos',
+      url: '/dashboard/pedidos',
     },
   ];
 }

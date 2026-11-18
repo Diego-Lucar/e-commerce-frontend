@@ -84,7 +84,7 @@ export class AdminCategoriesComponent {
   protected readonly error = signal<string | null>(null);
 
   protected goToSubcategories(category: Category): void {
-    this.router.navigate(['/categorias', category.id, 'subcategorias']);
+    this.router.navigate(['/dashboard/categorias', category.id, 'subcategorias']);
   }
 
   ngOnInit() {

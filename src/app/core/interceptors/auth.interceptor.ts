@@ -24,7 +24,9 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
       // significa "autenticado sin permisos" y debe mostrar un mensaje.
       if (error instanceof HttpErrorResponse && error.status === 401 && !isAuthEndpoint) {
         storage.clear();
-        void router.navigate(['/login']);
+        void router.navigate(['/login'], {
+          queryParams: { redirect: router.routerState.snapshot.url },
+        });
       }
       return throwError(() => error);
     }),

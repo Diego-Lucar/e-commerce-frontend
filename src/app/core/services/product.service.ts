@@ -3,6 +3,7 @@ import { ApiService } from './api.service';
 import { Observable } from 'rxjs';
 import { Product } from '../models/product.model';
 import { environment } from '../../../environments/environments';
+import { ProductDetail } from '../models/product-detail.model';
 
 @Injectable({
   providedIn: 'root',
@@ -34,5 +35,9 @@ export class ProductService {
 
   delete(id: number): Observable<void> {
     return this.api.delete(`${this.resource}/${id}`);
+  }
+
+  getDetail(productId: number): Observable<ProductDetail>{
+    return this.api.get<ProductDetail>(`${this.resource}/${productId}/detail`);
   }
 }
