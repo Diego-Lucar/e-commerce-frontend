@@ -1,5 +1,5 @@
-<section class="relative h-[360px] overflow-hidden bg-stone-100 md:h-[560px]" aria-label="Banners de la tienda"
-  aria-roledescription="carrusel">
+<section class="relative mt-9 h-[calc(100dvh-2.25rem)] overflow-hidden bg-stone-100 pt-[var(--header-height,var(--header-fallback))]"
+  aria-label="Banners de la tienda" aria-roledescription="carrusel">
 
   @if (banners().length > 0) {
   @for (banner of banners(); track banner.id; let index = $index) {
@@ -7,10 +7,11 @@
   <div class="absolute inset-0 opacity-0 transition-opacity duration-700 motion-reduce:transition-none"
     [class.opacity-100]="activeIndex() === index" [attr.aria-hidden]="activeIndex() !== index"
     [attr.inert]="activeIndex() !== index ? '' : null">
-    <img class="h-full w-full object-cover" [src]="banner.banner" [alt]="'Banner ' + (index + 1)" />
+    <img class="h-full w-full object-cover object-[12%_50%]" [src]="banner.banner" [alt]="'Banner ' + (index + 1)" />
   </div>
 
   }
+  <div class="pointer-events-none absolute inset-0 bg-black/30" aria-hidden="true"></div>
   @if (banners().length > 1) {
 
   <button
