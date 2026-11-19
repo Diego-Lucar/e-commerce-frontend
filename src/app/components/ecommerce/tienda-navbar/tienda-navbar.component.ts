@@ -12,7 +12,7 @@ import {
 import { DOCUMENT } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideLogIn, lucideUserPlus } from '@ng-icons/lucide';
+import { lucideLogIn, lucideShoppingBag, lucideUser } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { CatalogService } from '../../../core/services/catalog.service.js';
 import { SubCategory } from '../../../core/models/subcategoy.model';
@@ -20,7 +20,7 @@ import { SubCategoryService } from '../../../core/services/sub-category.service'
 
 @Component({
   imports: [RouterLink, NgIcon, HlmButtonImports],
-  providers: [provideIcons({ lucideLogIn, lucideUserPlus })],
+  providers: [provideIcons({ lucideLogIn, lucideShoppingBag, lucideUser })],
   selector: 'app-tienda-navbar',
   templateUrl: './tienda-navbar.component.html',
   host: {
