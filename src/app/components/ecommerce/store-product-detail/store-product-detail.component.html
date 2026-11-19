@@ -1,5 +1,8 @@
 <section class="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-  <a class="mb-6 inline-block text-sm text-stone-700 underline underline-offset-4" routerLink="/tienda">
+  <a
+    class="mb-6 inline-flex items-center gap-2 text-xs uppercase tracking-widest text-stone-600 transition-colors hover:text-stone-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-stone-900"
+    routerLink="/tienda">
+    <ng-icon name="lucideArrowLeft" class="size-4" aria-hidden="true" />
     Volver a la tienda
   </a>
 
@@ -8,47 +11,152 @@
   } @else if (error()) {
     <p class="py-12 text-center text-stone-700" role="alert">{{ error() }}</p>
   } @else if (productDetail(); as product) {
-    <div class="grid gap-8 lg:grid-cols-2">
-      @if (product.images.length > 0) {
-        <img
-          class="aspect-[4/5] w-full bg-stone-100 object-cover"
-          [src]="imageUrl(product.images[0].id)"
-          [alt]="product.name"
-        />
-      } @else {
-        <div class="flex aspect-[4/5] items-center justify-center bg-stone-100 text-stone-500">
-          Sin imagen
-        </div>
-      }
+    <div class="grid items-start gap-8 lg:grid-cols-2 lg:gap-12">
+      <div class="grid grid-cols-1 gap-2 md:grid-cols-2">
+        @for (image of product.images; track image.id; let i = $index) {
+          <img
+            [class]="galleryImageClass()"
+            [src]="imageUrl(image.id)"
+            [alt]="product.name"
+            [attr.loading]="i === 0 ? 'eager' : 'lazy'" />
+        } @empty {
+          <div
+            class="flex aspect-[4/5] items-center justify-center bg-stone-100 text-sm text-stone-600 md:col-span-2">
+            Sin imagen
+          </div>
+        }
+      </div>
 
-      <div>
-        <p class="text-sm text-stone-500">
+      <div class="self-start lg:sticky lg:top-24">
+        <p class="text-xs uppercase tracking-wide text-stone-600">
           {{ product.category.name }}
           @if (product.subCategory) {
             / {{ product.subCategory.name }}
           }
         </p>
-        <h1 class="mt-2 font-serif text-3xl font-medium text-stone-900">{{ product.name }}</h1>
-        <p class="mt-4 text-xl text-stone-800">
+        <h1 class="mt-3 text-2xl font-semibold uppercase tracking-tight text-stone-900 sm:text-3xl">
+          {{ product.name }}
+        </h1>
+        <p class="mt-3 text-lg text-stone-900">
           {{ product.price | currency: 'PEN' : 'S/ ' : '1.2-2' }}
         </p>
-        <p class="mt-6 whitespace-pre-line text-sm leading-6 text-stone-600">
+        <p class="mt-5 whitespace-pre-line text-sm leading-6 text-stone-600">
           {{ product.description }}
         </p>
 
-        @if (product.variants.length > 0) {
-          <div class="mt-8">
-            <h2 class="mb-3 text-sm font-semibold text-stone-900">Disponibles</h2>
-            <div class="flex flex-wrap gap-2">
-              @for (variant of product.variants; track variant.id) {
-                <span class="rounded-full border border-stone-300 px-3 py-1 text-sm text-stone-700">
-                  {{ variant.color.name }} - {{ variant.size.name }}
-                  ({{ variant.availableStock }} disponibles)
-                </span>
+        @if (isSoldOut()) {
+          <p class="mt-6 text-sm font-medium uppercase tracking-wide text-stone-900">Agotado</p>
+        }
+
+        @if (colors().length > 0) {
+          <div class="mt-7">
+            <p class="text-sm text-stone-900">
+              Color:
+              <span class="font-medium uppercase">{{ activeColor()?.name }}</span>
+            </p>
+            <div class="mt-3 flex flex-wrap items-center gap-3" role="radiogroup" aria-label="Color">
+              @for (color of colors(); track color.id; let i = $index) {
+                <button
+                  type="button"
+                  role="radio"
+                  class="h-8 w-8 rounded-full border border-stone-300 transition-shadow disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 focus-visible:ring-offset-2"
+                  [class.ring-2]="activeColorId() === color.id"
+                  [class.ring-stone-900]="activeColorId() === color.id"
+                  [class.ring-offset-2]="activeColorId() === color.id"
+                  [style.background-color]="color.codigoHex"
+                  [attr.aria-checked]="activeColorId() === color.id"
+                  [attr.aria-label]="color.name"
+                  [attr.tabindex]="activeColorId() === color.id ? 0 : -1"
+                  [disabled]="isSoldOut()"
+                  (click)="selectColor(color.id)"
+                  (keydown)="onColorKeydown($event, i)"></button>
               }
             </div>
           </div>
+
+          <div class="mt-6">
+            <label for="product-size" class="block text-sm text-stone-900">
+              Talla: <span class="font-medium">{{ activeSize()?.name }}</span>
+            </label>
+            <div class="relative mt-2">
+              <select
+                id="product-size"
+                class="w-full appearance-none border border-stone-300 bg-white px-3 py-3 pr-10 text-sm text-stone-900 focus:border-stone-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-stone-400"
+                aria-describedby="product-stock"
+                [disabled]="isSoldOut()"
+                (change)="onSizeChange($event)">
+                @for (variant of sizesForColor(); track variant.id) {
+                  <option
+                    [value]="variant.size.id"
+                    [selected]="variant.size.id === activeSizeId()"
+                    [disabled]="variant.availableStock === 0">
+                    {{ variant.size.name }}{{ variant.availableStock === 0 ? ' — Agotado' : '' }}
+                  </option>
+                }
+              </select>
+              <ng-icon
+                name="lucideChevronDown"
+                class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-stone-600"
+                aria-hidden="true" />
+            </div>
+            <p id="product-stock" class="mt-2 text-xs text-stone-600">{{ stockLabel() }}</p>
+          </div>
+
+          <div class="mt-6">
+            <p id="product-quantity-label" class="text-sm text-stone-900">Cantidad</p>
+            <div
+              class="mt-2 flex items-center gap-1"
+              role="group"
+              aria-labelledby="product-quantity-label">
+              <button
+                hlmBtn
+                variant="ghost"
+                size="icon"
+                type="button"
+                aria-label="Disminuir cantidad"
+                [disabled]="isSoldOut() || quantity() <= 1"
+                (click)="changeQuantity(-1)">
+                <ng-icon name="lucideMinus" class="size-4" aria-hidden="true" />
+              </button>
+              <span class="w-8 text-center text-sm tabular-nums text-stone-900" aria-live="polite">
+                {{ quantity() }}
+              </span>
+              <button
+                hlmBtn
+                variant="ghost"
+                size="icon"
+                type="button"
+                aria-label="Aumentar cantidad"
+                [disabled]="isSoldOut() || quantity() >= maxQuantity()"
+                (click)="changeQuantity(1)">
+                <ng-icon name="lucidePlus" class="size-4" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        } @else {
+          <p id="product-stock" class="mt-6 text-xs text-stone-600">{{ stockLabel() }}</p>
         }
+
+        <div class="mt-8 space-y-2">
+          <!-- TODO(carrito/pedido): conectar con el carrito cuando exista. -->
+          <button
+            hlmBtn
+            variant="outline"
+            type="button"
+            class="h-12 w-full rounded-none border-stone-900 text-xs font-medium uppercase tracking-widest"
+            [disabled]="isSoldOut() || !hasStock()">
+            AÑADIR A LA CESTA
+          </button>
+          <!-- TODO(carrito/pedido): conectar con el pedido cuando exista. -->
+          <button
+            hlmBtn
+            variant="default"
+            type="button"
+            class="h-12 w-full rounded-none bg-stone-900 text-xs font-medium uppercase tracking-widest text-white hover:bg-stone-800"
+            [disabled]="isSoldOut() || !hasStock()">
+            COMPRAR AHORA
+          </button>
+        </div>
       </div>
     </div>
   }
