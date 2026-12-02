@@ -10,6 +10,7 @@ import { HlmCardImports } from '@spartan-ng/helm/card';
 @Component({
   imports: [ReactiveFormsModule, RouterLink, HlmInput, HlmButton, HlmCardImports],
   selector: 'app-registro',
+  host: { class: 'block w-full max-w-md' },
   styles: ``,
   templateUrl: './registro.component.html',
 })

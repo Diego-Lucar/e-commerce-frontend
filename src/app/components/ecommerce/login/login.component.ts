@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { AuthService } from '../../../core/services/auth.service';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { ActivatedRoute } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -9,9 +9,10 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 
 @Component({
-  imports: [ReactiveFormsModule, HlmInput, HlmButton, HlmCardImports],
+  imports: [ReactiveFormsModule, RouterLink, HlmInput, HlmButton, HlmCardImports],
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-login',
+  host: { class: 'block w-full max-w-md' },
   styles: ``,
   templateUrl: './login.component.html',
 })

@@ -113,16 +113,21 @@ export const routes: Routes = [
     ],
   },
   {
-    path: 'login',
+    path: '',
     loadComponent: () =>
-      import('./components/ecommerce/login/login.component').then((e) => e.LoginComponent),
-  },
-  {
-    path: 'registro',
-    loadComponent: () =>
-      import('./components//ecommerce/registro/registro.component').then(
-        (e) => e.RegistroComponent,
+      import('./components/ecommerce/auth-page/auth-page.component').then(
+        (e) => e.AuthPageComponent,
       ),
+    children: [
+      {
+        path: 'login',
+        children: [],
+      },
+      {
+        path: 'registro',
+        children: [],
+      },
+    ],
   },
   {
     path: 'perfil',

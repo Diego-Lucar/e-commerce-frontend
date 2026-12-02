@@ -1,0 +1,71 @@
+<main class="relative min-h-screen lg:h-screen w-full overflow-x-hidden lg:overflow-hidden bg-stone-50">
+  <!-- Panel visual de bienvenida (se desliza entre izquierda [Login] y derecha [Registro]) -->
+  <aside [class]="visualPanelClasses()" aria-label="Bienvenida Imilla">
+    <img
+      ngSrc="/images/login-ropa.webp"
+      alt="Colección Imilla"
+      fill
+      priority
+      class="object-cover object-center opacity-90 transition-transform duration-700 hover:scale-[1.02]"
+    />
+
+    <!-- Overlay degradado inferior para texto editorial -->
+    <div
+      class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent"
+    ></div>
+
+    <div class="absolute bottom-12 left-10 right-10 text-white">
+      <div class="relative min-h-[5.5rem]">
+        <div
+          class="space-y-2 transition-all duration-500 ease-in-out motion-reduce:transition-none"
+          [class.opacity-100]="!isRegister()"
+          [class.translate-y-0]="!isRegister()"
+          [class.opacity-0]="isRegister()"
+          [class.translate-y-2]="isRegister()"
+          [class.pointer-events-none]="isRegister()"
+          [attr.aria-hidden]="isRegister()"
+        >
+          <p class="text-xs uppercase tracking-[0.3em] text-stone-300">Imilla</p>
+          <h2 class="text-2xl font-light tracking-wide">Atención al detalle en cada prenda.</h2>
+        </div>
+
+        <div
+          class="absolute inset-0 space-y-2 transition-all duration-500 ease-in-out motion-reduce:transition-none"
+          [class.opacity-100]="isRegister()"
+          [class.translate-y-0]="isRegister()"
+          [class.opacity-0]="!isRegister()"
+          [class.translate-y-2]="!isRegister()"
+          [class.pointer-events-none]="!isRegister()"
+          [attr.aria-hidden]="!isRegister()"
+        >
+          <p class="text-xs uppercase tracking-[0.3em] text-stone-300">Imilla</p>
+          <h2 class="text-2xl font-light tracking-wide">Forma parte de nuestra colección.</h2>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Mitad Izquierda en Registro -->
+  <section
+    [class]="registerPanelClasses()"
+    aria-label="Crear cuenta"
+    [attr.aria-hidden]="!isRegister()"
+    [inert]="!isRegister()"
+  >
+    <div class="flex min-h-screen lg:min-h-full w-full items-center justify-center p-4 sm:p-6 lg:px-10 lg:py-4">
+      <app-registro />
+    </div>
+  </section>
+
+  <!-- Mitad Derecha en Login -->
+  <section
+    [class]="loginPanelClasses()"
+    aria-label="Iniciar sesión"
+    [attr.aria-hidden]="isRegister()"
+    [inert]="isRegister()"
+  >
+    <div class="flex min-h-screen lg:min-h-full w-full items-center justify-center p-6 sm:p-12">
+      <app-login />
+    </div>
+  </section>
+</main>
