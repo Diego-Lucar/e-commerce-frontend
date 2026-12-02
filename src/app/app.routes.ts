@@ -32,8 +32,19 @@ export const routes: Routes = [
       },
       {
         path: 'tienda/producto/:productId/detalle',
-        loadComponent: () => import('./components/ecommerce/store-product-detail/store-product-detail.component').then((e)=>e.StoreProductDetailComponent),
-      }
+        loadComponent: () =>
+          import('./components/ecommerce/store-product-detail/store-product-detail.component').then(
+            (e) => e.StoreProductDetailComponent,
+          ),
+      },
+      {
+        path: 'checkout',
+        canActivate: [authGuard],
+        loadComponent: () =>
+          import('./components/ecommerce/store-checkout/store-checkout.component').then(
+            (e) => e.StoreCheckoutComponent,
+          ),
+      },
     ],
   },
   {

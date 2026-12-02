@@ -17,11 +17,13 @@
         "@ng-icons/core": ">=32.0.0 <34.0.0",
         "@ng-icons/lucide": ">=32.0.0 <34.0.0",
         "@spartan-ng/brain": "^1.8.2",
+        "apexcharts": "^8.9.1",
         "class-variance-authority": "^0.7.0",
         "clsx": "^2.1.1",
         "embla-carousel": ">=8.0.0 <9.0.0",
         "embla-carousel-angular": "^22.0.0",
         "express": "^5.1.0",
+        "ng-apexcharts": "^3.2.0",
         "rxjs": "~7.8.0",
         "tailwind-merge": "^3.5.0",
         "tslib": "^2.3.0",
@@ -775,6 +777,10 @@
 
     "ansi-styles": ["ansi-styles@4.3.0", "", { "dependencies": { "color-convert": "^2.0.1" } }, "sha512-zbB9rCJAT1rbjiVDb2hqKFHNYLxgtk8NURxZ3IZwD3F6NtxbXZQCnnSi1Lkx+IDohdPlFp222wVALIheZJQSEg=="],
 
+    "apex-commons": ["apex-commons@0.11.0", "", {}, "sha512-r0t1hq4eNzjqRHlf0qG9jiwhd3g/68A9QvgVyjres4oif72NWA1pcvFizpx7gjc/SPECALq0KkL5f12ODIDBPA=="],
+
+    "apexcharts": ["apexcharts@8.9.1", "", { "dependencies": { "apex-commons": "^0.11.0" } }, "sha512-0SsOUfiEsJblL9tB8IoHfpSMq1cxBnA3v8TNDPA9zfe7gDUVXEfNQte1kdVztsWVQuNPIoZZ3/591LkEwgxuLA=="],
+
     "argparse": ["argparse@2.0.1", "", {}, "sha512-8+9WqebbFzpX9OR+Wa6O29asIogeRMzcGtAINdpMHHyAg10f05aSFVBbcEqGf/PXw1EjAZ+q2/bEBg3DvurK3Q=="],
 
     "assertion-error": ["assertion-error@2.0.1", "", {}, "sha512-Izi8RQcffqCeNVgFigKli1ssklIbpHnCYc6AknXGYoB6grJqyeby7jv12JUQgmTAnIDnbck1uxksT4dzN3PWBA=="],
@@ -1216,6 +1222,8 @@
     "natural-compare": ["natural-compare@1.4.0", "", {}, "sha512-OWND8ei3VtNC9h7V60qff3SVobHr996CTwgxubgyQYEpg290h9J0buyECNNJexkFm5sOajh5G116RYA1c8ZMSw=="],
 
     "negotiator": ["negotiator@1.1.0", "", { "dependencies": { "content-type": "^2.1.0" } }, "sha512-NMPBRMJgiQHjbd8phG3Vebdx4kZ1H121rbl5IkMqeOsahptB9BKo/d7oJ3zTXqTgagn2bWlNSXkh0QUGM31RYg=="],
+
+    "ng-apexcharts": ["ng-apexcharts@3.2.0", "", { "dependencies": { "tslib": "^2.8.1" }, "peerDependencies": { "@angular/common": ">=20.0.0", "@angular/core": ">=20.0.0", "apexcharts": "^6.0.0 || ^7.0.0 || ^8.0.0", "rxjs": "^7.8.2" } }, "sha512-c9rsxSRyOkObw7GK2x77iQqll/RhNYgD6G9RZQhlp9O4YJR2Uv+QzPou6t3B+BSNtB3fCRZAbuQGsr/y9B9y0g=="],
 
     "node-addon-api": ["node-addon-api@6.1.0", "", {}, "sha512-+eawOlIgy680F0kBzPUNFhMZGtJ1YmqM6l4+Crf4IkImjYrO/mqPwRMh352g23uIaQKFItcQ64I7KMaJxHgAVA=="],
 

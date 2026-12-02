@@ -14,8 +14,8 @@ export class ApiService {
     return `${this.baseUrl}/${path.replace(/^\//, '')}`;
   }
 
-  get<T>(path: string): Observable<T> {
-    return this.http.get<T>(this.url(path));
+  get<T>(path: string, params?: HttpParams): Observable<T> {
+    return this.http.get<T>(this.url(path), { params });
   }
 
   /** POST genérico. Los POST de catálogo requieren JWT de ADMIN. */

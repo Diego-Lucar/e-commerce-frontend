@@ -1,78 +1,444 @@
-﻿<header #header
+﻿<header
+  #header
   class="fixed inset-x-0 top-0 z-50 text-white transition-[background-color,transform] duration-300 hover:bg-black focus-within:bg-black motion-reduce:transition-none"
   [class.-translate-y-9]="scrolled()"
-  [class]="headerClasses()">
-  <p class="flex h-9 items-center justify-center bg-black px-4 text-center text-xs tracking-wide text-white">
+  [class]="headerClasses()"
+>
+  <p
+    class="flex h-9 items-center justify-center bg-black px-4 text-center text-xs tracking-wide text-white"
+  >
     IMILLA · Descubre la nueva colección
   </p>
 
-  <nav class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-8 gap-y-2 px-4 py-4"
-    aria-label="NavegaciÃ³n principal">
-
-    <a class="font-serif text-xl font-semibold tracking-wide text-white no-underline" routerLink="/">
+  <nav
+    class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-8 gap-y-2 px-4 py-4"
+    aria-label="Navegación principal"
+  >
+    <a
+      class="font-serif text-xl font-semibold tracking-wide text-white no-underline"
+      routerLink="/"
+    >
       IMILLA
     </a>
 
-    <ul class="order-3 flex w-full flex-wrap items-center gap-x-6 gap-y-1 p-0
-     md:order-none md:w-auto">
-
+    <ul
+      class="order-3 flex w-full flex-wrap items-center gap-x-6 gap-y-1 p-0 md:order-none md:w-auto"
+    >
       @for (categoria of categorias(); track categoria.id) {
+        <li
+          class="relative"
+          (mouseenter)="mostrarCategoria(categoria.id, categoria.subCategories)"
+          (mouseleave)="ocultarCategoria(categoria.id)"
+          (focusin)="mostrarCategoria(categoria.id, categoria.subCategories)"
+          (focusout)="ocultarSiPierdeFoco($event, categoria.id)"
+        >
+          <button
+            class="py-2 text-left text-xs font-medium uppercase tracking-wide text-white/90 hover:text-amber-300 focus-visible:text-amber-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300"
+            type="button"
+            [attr.aria-expanded]="categoriaAbierta() === categoria.id"
+            (click)="mostrarCategoria(categoria.id, categoria.subCategories)"
+          >
+            {{ categoria.name }}
+          </button>
 
-      <li class="relative" (mouseenter)="mostrarCategoria(categoria.id, categoria.subCategories)"
-        (mouseleave)="ocultarCategoria(categoria.id)"
-        (focusin)="mostrarCategoria(categoria.id, categoria.subCategories)"
-        (focusout)="ocultarSiPierdeFoco($event, categoria.id)">
-        <button
-          class="py-2 text-left text-xs font-medium uppercase tracking-wide text-white/90 hover:text-amber-300 focus-visible:text-amber-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300"
-          type="button" [attr.aria-expanded]="categoriaAbierta() === categoria.id"
-          (click)="mostrarCategoria(categoria.id, categoria.subCategories)">
-          {{ categoria.name }}
-        </button>
-
-        <ul
-          class="absolute left-0 top-full z-30 min-w-52 rounded border border-stone-200 bg-white p-2 shadow-lg max-md:left-0"
-          [class.hidden]="categoriaAbierta() !== categoria.id"
-          [attr.aria-label]="'SubcategorÃ­as de ' + categoria.name">
-          @if (cargandoSubcategorias().includes(categoria.id)) {
-          <li class="px-3 py-2 text-sm text-stone-500" role="status">Cargando subcategorias</li>
-          } @else if (errorSubcategorias().includes(categoria.id)) {
-          <li class="px-3 py-2 text-sm text-stone-600">
-            <button class="underline" type="button" (click)="cargarSubcategorias(categoria.id)">Reintentar</button>
-          </li>
-          } @else if (subcategoriasDe(categoria.id, categoria.subCategories).length > 0) {
-          @for (subcategoria of subcategoriasDe(categoria.id, categoria.subCategories); track subcategoria.id) {
-          <li>
-            <a class="block px-3 py-2 text-sm text-stone-800 no-underline hover:bg-stone-100 focus-visible:bg-stone-100"
-              [routerLink]="['/tienda/categoria', categoria.id]" [queryParams]="{ subcategoria: subcategoria.id }">
-              {{ subcategoria.name }}
-            </a>
-          </li>
-          }
-          } @else {
-          <li class="px-3 py-2 text-sm text-stone-500">Sin subcategorias</li>
-          }
-          <li class="md:hidden">
-            <button class="w-full px-3 py-2 text-left text-sm text-stone-600 underline" type="button"
-              (click)="ocultarCategoria(categoria.id)">Cerrar</button>
-          </li>
-        </ul>
-      </li>
+          <ul
+            class="absolute left-0 top-full z-30 min-w-52 rounded border border-stone-200 bg-white p-2 shadow-lg max-md:left-0"
+            [class.hidden]="categoriaAbierta() !== categoria.id"
+            [attr.aria-label]="'Subcategorías de ' + categoria.name"
+          >
+            @if (cargandoSubcategorias().includes(categoria.id)) {
+              <li class="px-3 py-2 text-sm text-stone-500" role="status">Cargando subcategorias</li>
+            } @else if (errorSubcategorias().includes(categoria.id)) {
+              <li class="px-3 py-2 text-sm text-stone-600">
+                <button class="underline" type="button" (click)="cargarSubcategorias(categoria.id)">
+                  Reintentar
+                </button>
+              </li>
+            } @else if (subcategoriasDe(categoria.id, categoria.subCategories).length > 0) {
+              @for (
+                subcategoria of subcategoriasDe(categoria.id, categoria.subCategories);
+                track subcategoria.id
+              ) {
+                <li>
+                  <a
+                    class="block px-3 py-2 text-sm text-stone-800 no-underline hover:bg-stone-100 focus-visible:bg-stone-100"
+                    [routerLink]="['/tienda/categoria', categoria.id]"
+                    [queryParams]="{ subcategoria: subcategoria.id }"
+                  >
+                    {{ subcategoria.name }}
+                  </a>
+                </li>
+              }
+            } @else {
+              <li class="px-3 py-2 text-sm text-stone-500">Sin subcategorias</li>
+            }
+            <li class="md:hidden">
+              <button
+                class="w-full px-3 py-2 text-left text-sm text-stone-600 underline"
+                type="button"
+                (click)="ocultarCategoria(categoria.id)"
+              >
+                Cerrar
+              </button>
+            </li>
+          </ul>
+        </li>
       }
     </ul>
 
     <div class="order-2 ml-auto flex items-center gap-1 text-sm sm:gap-2 md:order-none">
-      <a hlmBtn variant="ghost" routerLink="/registro" aria-label="Crear cuenta"
-        class="gap-2 text-white hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-amber-300">
-        <ng-icon name="lucideUser" class="size-4" aria-hidden="true" />
-        <span class="hidden sm:inline"></span>
-      </a>
-      <a hlmBtn variant="ghost" routerLink="/login" aria-label="Ingresar"
-        class="gap-2 text-white hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-amber-300">
-        <!-- solo es visual el carrito, no tiene funcionalidad de compra, sigue siendo login -->
-        <ng-icon name="lucideShoppingBag" class="size-4" aria-hidden="true" />
-        <span class="hidden sm:inline">+</span>
-      </a>
-      
+      <!-- Icono de usuario -->
+      @if (autenticado()) {
+        <a
+          hlmBtn
+          variant="ghost"
+          routerLink="/perfil"
+          aria-label="Mi perfil"
+          class="gap-2 text-white hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-amber-300"
+        >
+          <ng-icon name="lucideUser" class="size-4" aria-hidden="true" />
+          <span class="hidden text-xs uppercase tracking-wider sm:inline">Cuenta</span>
+        </a>
+      } @else {
+        <a
+          hlmBtn
+          variant="ghost"
+          routerLink="/login"
+          aria-label="Iniciar sesión"
+          class="gap-2 text-white hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-amber-300"
+        >
+          <ng-icon name="lucideUser" class="size-4" aria-hidden="true" />
+          <span class="hidden text-xs uppercase tracking-wider sm:inline">Ingresar</span>
+        </a>
+      }
+
+      <!-- Botón y Sheet del Carro de Compras (Paso 5 y 6) -->
+      <hlm-sheet #cartSheet="hlmSheet" side="right" (stateChanged)="onCartSheetStateChange($event)">
+        <button
+          id="cart"
+          type="button"
+          hlmSheetTrigger
+          hlmBtn
+          variant="ghost"
+          [attr.aria-label]="'Abrir cesta de compras (' + totalItemsCart() + ' artículos)'"
+          class="relative gap-2 text-white hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-amber-300"
+        >
+          <ng-icon name="lucideShoppingBag" class="size-4" aria-hidden="true" />
+          <span class="hidden text-xs uppercase tracking-wider sm:inline">Cesta</span>
+          <span
+            class="inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-semibold tabular-nums transition-colors"
+            [class.bg-amber-300]="totalItemsCart() > 0"
+            [class.text-stone-950]="totalItemsCart() > 0"
+            [class.bg-white/15]="totalItemsCart() === 0"
+            [class.text-white]="totalItemsCart() === 0"
+          >
+            {{ totalItemsCart() }}
+          </span>
+        </button>
+
+        <hlm-sheet-content
+          *hlmSheetPortal
+          class="flex h-full w-full flex-col gap-0 border-stone-200 bg-white p-0 text-stone-900 sm:max-w-md"
+        >
+          <!-- Cabecera del Sheet -->
+          <div hlmSheetHeader class="border-b border-stone-200 px-6 py-5">
+            <div class="flex items-center justify-between pr-6">
+              <div>
+                <h2
+                  hlmSheetTitle
+                  class="text-sm font-semibold uppercase tracking-widest text-stone-900"
+                >
+                  Tu Cesta ({{ totalItemsCart() }})
+                </h2>
+                <p hlmSheetDescription class="mt-0.5 text-xs text-stone-500">
+                  Precios y disponibilidad verificados en tiempo real
+                </p>
+              </div>
+              @if (!isCartEmpty()) {
+                <button
+                  type="button"
+                  class="inline-flex items-center gap-1 text-xs text-stone-500 underline-offset-4 hover:text-stone-900 hover:underline"
+                  [disabled]="loadingPreview()"
+                  (click)="refreshCartPreview()"
+                  aria-label="Actualizar disponibilidad"
+                >
+                  <ng-icon
+                    name="lucideRefreshCw"
+                    class="size-3.5"
+                    [class.animate-spin]="loadingPreview()"
+                    aria-hidden="true"
+                  />
+                  <span>Actualizar</span>
+                </button>
+              }
+            </div>
+          </div>
+
+          <!-- Cuerpo del Sheet -->
+          <div class="flex-1 overflow-y-auto px-6 py-4">
+            @if (isCartEmpty()) {
+              <div class="flex h-full flex-col items-center justify-center py-16 text-center">
+                <div
+                  class="flex size-14 items-center justify-center rounded-full bg-stone-100 text-stone-500"
+                >
+                  <ng-icon name="lucideShoppingBag" class="size-6" aria-hidden="true" />
+                </div>
+                <p class="mt-4 text-sm font-medium uppercase tracking-wide text-stone-900">
+                  Tu cesta está vacía
+                </p>
+                <p class="mt-1 max-w-xs text-xs text-stone-500">
+                  Explora nuestra colección y añade tus prendas favoritas.
+                </p>
+                <button
+                  type="button"
+                  hlmSheetClose
+                  routerLink="/tienda"
+                  class="mt-6 inline-flex h-10 items-center justify-center border border-stone-900 bg-stone-900 px-6 text-xs font-medium uppercase tracking-widest text-white transition-colors hover:bg-stone-800"
+                >
+                  Explorar tienda
+                </button>
+              </div>
+            } @else {
+              <!-- Alertas globales de stock devueltas por POST /api/orders/preview -->
+              @if (previewError()) {
+                <div
+                  class="mb-4 flex items-start gap-2.5 border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900"
+                  role="alert"
+                >
+                  <ng-icon
+                    name="lucideAlertCircle"
+                    class="mt-0.5 size-4 shrink-0 text-amber-700"
+                    aria-hidden="true"
+                  />
+                  <div class="flex-1">
+                    <p>{{ previewError() }}</p>
+                    <button
+                      type="button"
+                      class="mt-1 font-medium underline"
+                      (click)="refreshCartPreview()"
+                    >
+                      Reintentar validación
+                    </button>
+                  </div>
+                </div>
+              }
+
+              @if (preview(); as currentPreview) {
+                @if (!currentPreview.valid && currentPreview.messages.length > 0) {
+                  <div
+                    class="mb-4 flex items-start gap-2.5 border border-red-200 bg-red-50 p-3 text-xs text-red-900"
+                    role="alert"
+                  >
+                    <ng-icon
+                      name="lucideAlertCircle"
+                      class="mt-0.5 size-4 shrink-0 text-red-600"
+                      aria-hidden="true"
+                    />
+                    <div class="space-y-1">
+                      <p class="font-semibold uppercase tracking-wide">
+                        Ajusta tu cesta para continuar:
+                      </p>
+                      <ul class="list-disc space-y-0.5 pl-4">
+                        @for (msg of currentPreview.messages; track msg) {
+                          <li>{{ msg }}</li>
+                        }
+                      </ul>
+                    </div>
+                  </div>
+                }
+              }
+
+              <!-- Lista de productos en el carrito -->
+              <ul class="divide-y divide-stone-200">
+                @for (item of itemsCart(); track item.variantId) {
+                  @let line = getPreviewLine(item.variantId);
+                  @let isUnavailable = line !== undefined && !line.available;
+
+                  <li class="py-4 first:pt-0 last:pb-0">
+                    <div class="flex gap-4">
+                      <!-- Miniatura del producto -->
+                      <a
+                        hlmSheetClose
+                        [routerLink]="['/tienda/producto', item.productId, 'detalle']"
+                        class="block size-24 shrink-0 overflow-hidden bg-stone-100"
+                      >
+                        @if (item.imageId) {
+                          <img
+                            [src]="imageUrl(item.imageId)"
+                            [alt]="item.productName"
+                            class="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
+                            loading="lazy"
+                          />
+                        } @else {
+                          <div
+                            class="flex h-full w-full items-center justify-center text-[10px] uppercase tracking-wider text-stone-400"
+                          >
+                            Sin foto
+                          </div>
+                        }
+                      </a>
+
+                      <!-- Información y controles -->
+                      <div class="flex flex-1 flex-col justify-between">
+                        <div>
+                          <div class="flex items-start justify-between gap-2">
+                            <a
+                              hlmSheetClose
+                              [routerLink]="['/tienda/producto', item.productId, 'detalle']"
+                              class="text-xs font-semibold uppercase tracking-wide text-stone-900 no-underline hover:underline"
+                            >
+                              {{ line?.productName ?? item.productName }}
+                            </a>
+                            <button
+                              type="button"
+                              class="text-stone-400 transition-colors hover:text-red-600"
+                              aria-label="Eliminar producto de la cesta"
+                              (click)="removeCartItem(item.variantId)"
+                            >
+                              <ng-icon name="lucideTrash2" class="size-4" aria-hidden="true" />
+                            </button>
+                          </div>
+
+                          <p class="mt-1 text-xs text-stone-500">
+                            Color:
+                            <span class="font-medium text-stone-700">
+                              {{ line?.colorName ?? item.colorName }}
+                            </span>
+                            · Talla:
+                            <span class="font-medium text-stone-700">
+                              {{ line?.sizeName ?? item.sizeName }}
+                            </span>
+                          </p>
+
+                          <p class="mt-1 text-xs text-stone-600">
+                            {{
+                              line?.unitPrice ?? item.unitPrice
+                                | currency: 'PEN' : 'S/ ' : '1.2-2'
+                            }}
+                            c/u
+                          </p>
+                        </div>
+
+                        <!-- Selector de cantidad y subtotal -->
+                        <div class="mt-3 flex items-center justify-between">
+                          <div class="inline-flex items-center border border-stone-300">
+                            <button
+                              type="button"
+                              class="flex size-7 items-center justify-center text-stone-700 transition-colors hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-40"
+                              aria-label="Disminuir cantidad"
+                              [disabled]="loadingPreview()"
+                              (click)="changeItemQuantity(item.variantId, item.quantity, -1)"
+                            >
+                              <ng-icon name="lucideMinus" class="size-3" aria-hidden="true" />
+                            </button>
+                            <span
+                              class="w-8 text-center text-xs font-medium tabular-nums text-stone-900"
+                            >
+                              {{ item.quantity }}
+                            </span>
+                            <button
+                              type="button"
+                              class="flex size-7 items-center justify-center text-stone-700 transition-colors hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-40"
+                              aria-label="Aumentar cantidad"
+                              [disabled]="
+                                loadingPreview() ||
+                                item.quantity >= (line?.availableStock ?? item.maxStock)
+                              "
+                              (click)="changeItemQuantity(item.variantId, item.quantity, 1)"
+                            >
+                              <ng-icon name="lucidePlus" class="size-3" aria-hidden="true" />
+                            </button>
+                          </div>
+
+                          <p class="text-sm font-semibold tabular-nums text-stone-900">
+                            {{
+                              line?.subtotal ?? item.unitPrice * item.quantity
+                                | currency: 'PEN' : 'S/ ' : '1.2-2'
+                            }}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Alerta por línea si el stock cambió en el servidor -->
+                    @if (isUnavailable && line) {
+                      <div
+                        class="mt-2.5 flex items-center justify-between gap-2 border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800"
+                      >
+                        <span>{{ line.message }}</span>
+                        @if (line.availableStock > 0) {
+                          <button
+                            type="button"
+                            class="shrink-0 font-semibold underline hover:text-red-950"
+                            (click)="adjustToAvailableStock(item.variantId, line.availableStock)"
+                          >
+                            Ajustar a {{ line.availableStock }}
+                          </button>
+                        } @else {
+                          <button
+                            type="button"
+                            class="shrink-0 font-semibold underline hover:text-red-950"
+                            (click)="removeCartItem(item.variantId)"
+                          >
+                            Quitar
+                          </button>
+                        }
+                      </div>
+                    }
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+
+          <!-- Pie del Sheet (Resumen y CTA a Checkout) -->
+          @if (!isCartEmpty()) {
+            <div hlmSheetFooter class="border-t border-stone-200 bg-stone-50 px-6 py-5">
+              <div class="flex items-center justify-between text-sm">
+                <span class="font-medium uppercase tracking-wider text-stone-600">Subtotal</span>
+                <span class="text-base font-semibold tabular-nums text-stone-900">
+                  {{ displayTotal() | currency: 'PEN' : 'S/ ' : '1.2-2' }}
+                </span>
+              </div>
+              <p class="text-[11px] text-stone-500">
+                El stock se reservará por 6 horas al confirmar tu pedido.
+              </p>
+
+              <div class="mt-3 space-y-2">
+                <button
+                  type="button"
+                  class="flex h-12 w-full items-center justify-center bg-stone-900 px-6 text-xs font-medium uppercase tracking-widest text-white transition-colors hover:bg-stone-800 disabled:cursor-not-allowed disabled:bg-stone-300 disabled:text-stone-500"
+                  [disabled]="!canProceedToCheckout()"
+                  (click)="proceedToCheckout()"
+                >
+                  @if (loadingPreview()) {
+                    Verificando disponibilidad…
+                  } @else {
+                    Continuar con el pedido
+                  }
+                </button>
+
+                <div class="flex items-center justify-between pt-1">
+                  <button
+                    type="button"
+                    hlmSheetClose
+                    class="text-xs text-stone-600 underline-offset-4 hover:text-stone-900 hover:underline"
+                  >
+                    Seguir comprando
+                  </button>
+                  <button
+                    type="button"
+                    class="text-xs text-stone-500 underline-offset-4 hover:text-red-600 hover:underline"
+                    (click)="clearCart()"
+                  >
+                    Vaciar cesta
+                  </button>
+                </div>
+              </div>
+            </div>
+          }
+        </hlm-sheet-content>
+      </hlm-sheet>
     </div>
   </nav>
 </header>

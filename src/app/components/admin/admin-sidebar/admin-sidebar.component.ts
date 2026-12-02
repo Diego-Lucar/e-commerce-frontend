@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideBlocks,
@@ -14,6 +14,7 @@ import {
 } from '@ng-icons/lucide';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
+import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
   imports: [NgIcon, HlmSidebarImports, HlmButton, RouterLink, RouterLinkActive],
@@ -35,6 +36,14 @@ import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
   templateUrl: './admin-sidebar.component.html',
 })
 export class AdminSidebarComponent {
+  private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
+
+  onLogout(): void {
+    this.authService.logout();
+    this.router.navigateByUrl('/login');
+  }
+
   protected readonly _items = [
     {
       title: 'Inicio',

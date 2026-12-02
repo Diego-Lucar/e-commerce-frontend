@@ -17,6 +17,14 @@ export class NotificationService {
     this.success('Eliminación exitosa', `El ${entity} se eliminó correctamente.`);
   }
 
+  addedToCart(productName: string): void {
+    this.success('Añadido a la cesta', `${productName} ya está en tu cesta.`);
+  }
+
+  orderCreated(orderNumber: string): void {
+    this.success('Pedido registrado', `Tu pedido ${orderNumber} quedó reservado por 6 horas.`);
+  }
+
   error(message: string): void {
     toast.error(message, {
       position: 'top-right',

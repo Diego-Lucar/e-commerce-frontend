@@ -24,8 +24,12 @@
         <div hlmSidebarGroupContent>
           <ul hlmSidebarMenu>
             @for (item of _items; track item.title) {
-              <li hlmSidebarMenuItem >
-                <a hlmSidebarMenuButton routerLinkActive="bg-sky-100/50 text-blue-800" routerLink="{{item.url}}">
+              <li hlmSidebarMenuItem>
+                <a
+                  hlmSidebarMenuButton
+                  routerLinkActive="bg-sky-100/50 text-blue-800"
+                  routerLink="{{ item.url }}"
+                >
                   <ng-icon [name]="item.icon" class="" />
                   <span>{{ item.title }}</span>
                 </a>
@@ -36,7 +40,7 @@
       </div>
     </div>
     <div hlmSidebarFooter>
-      <button hlmBtn variant="destructive">
+      <button type="button" (click)="onLogout()" hlmBtn variant="destructive">
         <ng-icon name="lucideLogOut" />
         Cerrar Sesión
       </button>

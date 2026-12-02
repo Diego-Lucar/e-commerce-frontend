@@ -1,0 +1,43 @@
+<section class="md:mx-4" aria-labelledby="daily-sales-title">
+  <hlm-card class="rounded-[12px] bg-[#FFFFFF]">
+    <div hlmCardHeader>
+      <h2 hlmCardTitle id="daily-sales-title">Ventas diarias</h2>
+      <p hlmCardDescription>Monto total vendido por día.</p>
+    </div>
+    <div hlmCardContent>
+      @if (hasDailySales()) {
+        <apx-chart
+          [series]="dailySalesSeries()"
+          [chart]="dailySalesChart"
+          [colors]="dailySalesColors"
+          [stroke]="dailySalesStroke"
+          [markers]="dailySalesMarkers()"
+          [grid]="dailySalesGrid"
+          [xaxis]="dailySalesXAxis"
+          [yaxis]="dailySalesYAxis"
+          [tooltip]="dailySalesTooltip"
+          [dataLabels]="dailySalesDataLabels"
+          [legend]="dailySalesLegend"
+          [responsive]="dailySalesResponsive"
+          [noData]="dailySalesNoData"
+        />
+      } @else {
+        <div
+          class="flex flex-col items-center justify-center gap-2 rounded-[12px] border border-dashed border-border px-4 py-16 text-center"
+          role="status"
+        >
+          <span
+            class="flex size-11 items-center justify-center rounded-full bg-muted text-muted-foreground"
+            aria-hidden="true"
+          >
+            <ng-icon name="lucideChartLine" class="size-5" />
+          </span>
+          <p class="text-sm font-medium text-foreground">Aún no hay ventas para graficar</p>
+          <p class="text-xs text-muted-foreground">
+            Cuando se registren pedidos verás aquí la evolución diaria.
+          </p>
+        </div>
+      }
+    </div>
+  </hlm-card>
+</section>

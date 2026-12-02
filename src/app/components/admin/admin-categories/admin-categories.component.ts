@@ -31,16 +31,20 @@ import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmSeparatorImports } from '@spartan-ng/helm/separator';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
+  lucideFolderTree,
+  lucideLayers,
   lucideMoreHorizontal,
   lucidePencil,
   lucidePlus,
   lucideSave,
   lucideTrash2,
+  lucideTrendingUp,
 } from '@ng-icons/lucide';
 import { HlmBadge } from '@spartan-ng/helm/badge';
 import { HlmSheet, HlmSheetImports } from '@spartan-ng/helm/sheet';
 import { SubCategory, SubCategoryPayload } from '../../../core/models/subcategoy.model';
 import { Router } from '@angular/router';
+import { DashboardService } from '../../../core/services/dashboard.service';
 
 @Component({
   imports: [
@@ -64,7 +68,16 @@ import { Router } from '@angular/router';
   ],
   selector: 'app-admin-categories',
   providers: [
-    provideIcons({ lucideMoreHorizontal, lucidePencil, lucidePlus, lucideTrash2, lucideSave }),
+    provideIcons({
+      lucideFolderTree,
+      lucideLayers,
+      lucideMoreHorizontal,
+      lucidePencil,
+      lucidePlus,
+      lucideTrash2,
+      lucideSave,
+      lucideTrendingUp,
+    }),
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: ``,
@@ -76,8 +89,12 @@ export class AdminCategoriesComponent {
   private readonly notificationService = inject(NotificationService);
   private readonly confirmDialog = inject(ConfirmDialogService);
   private readonly router = inject(Router);
+  private readonly dashboardService = inject(DashboardService);
 
   protected readonly categories = signal<Category[]>([]);
+  protected readonly summaryData = this.dashboardService.summaryData;
+  protected readonly summaryLoading = this.dashboardService.loading;
+  protected readonly summaryError = this.dashboardService.error;
   protected readonly selectedCategory = signal<Category | null>(null);
   protected readonly categoryEditingId = signal<number | null>(null);
   protected readonly loading = signal(false);
@@ -89,6 +106,7 @@ export class AdminCategoriesComponent {
 
   ngOnInit() {
     this.loadCategories();
+    this.dashboardService.loadSummaryDates();
   }
 
   // Declarar FormArray para manejar una lista dinamica de controles
@@ -176,6 +194,7 @@ export class AdminCategoriesComponent {
     this.categoryService.createCategory(payload).subscribe({
       next: (newCategory) => {
         this.categories.update((current) => [...current, newCategory]);
+        this.dashboardService.loadSummaryDates();
         this.resetCategoryForm();
         this.loading.set(false);
         this.notificationService.created('registro de categoría');
@@ -233,6 +252,7 @@ export class AdminCategoriesComponent {
         this.selectedCategory.update((category) =>
           category?.id === id ? { ...category, name: updatedCategory.name } : category,
         );
+        this.dashboardService.loadSummaryDates();
         this.resetCategoryForm();
         this.loading.set(false);
         this.notificationService.updated('registro de categoría');
@@ -262,6 +282,7 @@ export class AdminCategoriesComponent {
     this.categoryService.deleteCategory(category.id).subscribe({
       next: () => {
         this.categories.update((current) => current.filter((c) => c.id !== category.id));
+        this.dashboardService.loadSummaryDates();
         this.loading.set(false);
         this.notificationService.deleted('categoria');
       },
