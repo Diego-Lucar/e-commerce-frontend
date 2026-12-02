@@ -1,0 +1,10 @@
+{
+  "mcp": {
+    "servers": {
+      "ApexCharts": {
+        "type": "remote",
+        "url": "https://mcp.apexcharts.com/mcp"
+      }
+    }
+  }
+}

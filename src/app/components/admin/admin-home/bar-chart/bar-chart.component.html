@@ -1,0 +1,36 @@
+<hlm-card class="min-w-0 rounded-[12px] bg-[#FFFFFF]" aria-labelledby="best-selling-title">
+  <div hlmCardHeader>
+    <h2 hlmCardTitle id="best-selling-title">Productos más vendidos</h2>
+    <p hlmCardDescription>Importe vendido por producto, del mayor al menor.</p>
+  </div>
+  <div hlmCardContent>
+    @if (hasBestSellingProducts()) {
+      <apx-chart
+        [series]="bestSellingProductsSeries()"
+        [chart]="bestSellingProductsChart()"
+        [plotOptions]="bestSellingProductsPlotOptions"
+        [colors]="bestSellingProductsColors"
+        [grid]="bestSellingProductsGrid"
+        [xaxis]="bestSellingProductsXAxis()"
+        [tooltip]="bestSellingProductsTooltip"
+        [dataLabels]="bestSellingProductsDataLabels"
+      />
+    } @else {
+      <div
+        class="flex min-h-[280px] flex-col items-center justify-center gap-2 rounded-[12px] border border-dashed border-border px-4 text-center"
+        role="status"
+      >
+        <span
+          class="flex size-11 items-center justify-center rounded-full bg-muted text-muted-foreground"
+          aria-hidden="true"
+        >
+          <ng-icon name="lucideChartLine" class="size-5" />
+        </span>
+        <p class="text-sm font-medium text-foreground">Aún no hay productos para graficar</p>
+        <p class="text-xs text-muted-foreground">
+          Cuando haya ventas de productos, aparecerán aquí.
+        </p>
+      </div>
+    }
+  </div>
+</hlm-card>

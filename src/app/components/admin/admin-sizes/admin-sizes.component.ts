@@ -21,7 +21,16 @@ import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmSeparatorImports } from '@spartan-ng/helm/separator';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideMoreHorizontal, lucidePlus, lucideSave } from '@ng-icons/lucide';
+import {
+  lucideMoreHorizontal,
+  lucidePlus,
+  lucideRuler,
+  lucideSave,
+  lucideShapes,
+  lucideTrendingUp,
+} from '@ng-icons/lucide';
+import { DashboardService } from '../../../core/services/dashboard.service';
+import { HlmBadge } from '@spartan-ng/helm/badge';
 
 @Component({
   imports: [
@@ -40,10 +49,20 @@ import { lucideMoreHorizontal, lucidePlus, lucideSave } from '@ng-icons/lucide';
     HlmSelectImports,
     HlmSeparatorImports,
     NgIcon,
+    HlmBadge,
     ReactiveFormsModule,
   ],
   selector: 'app-admin-sizes',
-  providers: [provideIcons({ lucideMoreHorizontal, lucidePlus, lucideSave })],
+  providers: [
+    provideIcons({
+      lucideMoreHorizontal,
+      lucidePlus,
+      lucideRuler,
+      lucideSave,
+      lucideShapes,
+      lucideTrendingUp,
+    }),
+  ],
   styles: ``,
   templateUrl: './admin-sizes.component.html',
 })
@@ -52,8 +71,12 @@ export class AdminSizesComponent {
   private readonly sizeService = inject(SizeService);
   private readonly notificationService = inject(NotificationService);
   private readonly confirmDialog = inject(ConfirmDialogService);
+  private readonly dashboardService = inject(DashboardService);
 
   protected readonly sizes = signal<Size[]>([]);
+  protected readonly summaryData = this.dashboardService.summaryData;
+  protected readonly loadingSummary = this.dashboardService.loading;
+  protected readonly errorSummary = this.dashboardService.error;
   protected readonly typesSize: SizeType[] = ['NUMERICA', 'ALFABETICA'];
   protected readonly loading = signal(false);
   protected readonly error = signal<string | null>(null);
@@ -61,6 +84,9 @@ export class AdminSizesComponent {
 
   protected readonly sizeTypeLabel = (type: SizeType): string =>
     type === 'NUMERICA' ? 'Numérica' : 'Alfabética';
+
+  protected readonly sizeTypeSummaryLabel = (type: string): string =>
+    type === 'NUMERICA' ? 'Numérica' : type === 'ALFABETICA' ? 'Alfabética' : type;
 
   protected readonly sizeForm = this.fb.nonNullable.group({
     name: ['', Validators.required],
@@ -71,6 +97,7 @@ export class AdminSizesComponent {
 
   ngOnInit(): void {
     this.loadSizes();
+    this.dashboardService.loadSummaryDates();
   }
   //CARGAR TALLAS EXISTENTES
   protected loadSizes() {
@@ -104,6 +131,7 @@ export class AdminSizesComponent {
         this.sizes.update((current) => [...current, newSize]);
         this.sizeForm.reset();
         this.loading.set(false);
+        this.dashboardService.loadSummaryDates();
         this.notificationService.created('talla');
       },
       error: () => {
@@ -134,6 +162,7 @@ export class AdminSizesComponent {
         this.sizeForm.reset();
         this.editingId.set(null);
         this.loading.set(false);
+        this.dashboardService.loadSummaryDates();
         this.notificationService.updated('talla');
       },
       // Error
@@ -178,10 +207,13 @@ export class AdminSizesComponent {
       next: () => {
         this.sizes.update((current) => current.filter((c) => c.id !== id));
         this.loading.set(false);
+        this.dashboardService.loadSummaryDates();
         this.notificationService.deleted('talla');
       },
       error: () => {
-        this.error.set('Error al eliminar talla: No se puede eliminar la talla porque esta siendo usada por una variante');
+        this.error.set(
+          'Error al eliminar talla: No se puede eliminar la talla porque esta siendo usada por una variante',
+        );
         this.loading.set(false);
         this.notificationService.error('No se pudo eliminar la talla');
       },

@@ -1,0 +1,56 @@
+<hlm-card class="min-w-0 rounded-[12px] bg-[#FFFFFF]" aria-labelledby="category-sales-title">
+  <div hlmCardHeader>
+    <h2 hlmCardTitle id="category-sales-title">Ventas por categoría</h2>
+    <p hlmCardDescription>Distribución porcentual del importe vendido.</p>
+  </div>
+  <div hlmCardContent>
+    @if (hasSalesByCategory()) {
+      <apx-chart
+        [series]="salesByCategorySeries()"
+        [chart]="salesByCategoryChart"
+        [labels]="salesByCategoryLabels()"
+        [colors]="categoryColors"
+        [plotOptions]="salesByCategoryPlotOptions"
+        [dataLabels]="salesByCategoryDataLabels"
+        [tooltip]="salesByCategoryTooltip"
+      />
+
+      <ul
+        class="mt-4 grid gap-x-5 gap-y-3 sm:grid-cols-2"
+        aria-label="Porcentaje vendido por categoría"
+      >
+        @for (category of salesByCategory(); track $index) {
+          <li class="flex min-w-0 items-center gap-2 text-sm">
+            <span
+              class="size-2.5 shrink-0 rounded-full"
+              [style.background-color]="categoryColors[$index % categoryColors.length]"
+              aria-hidden="true"
+            ></span>
+            <span class="min-w-0 flex-1 truncate text-muted-foreground" [title]="category.categoria">
+              {{ category.categoria }}
+            </span>
+            <span class="shrink-0 font-medium tabular-nums text-foreground">
+              {{ formatPercentage(category.porcentaje_venta) }}
+            </span>
+          </li>
+        }
+      </ul>
+    } @else {
+      <div
+        class="flex min-h-[280px] flex-col items-center justify-center gap-2 rounded-[12px] border border-dashed border-border px-4 text-center"
+        role="status"
+      >
+        <span
+          class="flex size-11 items-center justify-center rounded-full bg-muted text-muted-foreground"
+          aria-hidden="true"
+        >
+          <ng-icon name="lucideChartLine" class="size-5" />
+        </span>
+        <p class="text-sm font-medium text-foreground">Aún no hay ventas por categoría</p>
+        <p class="text-xs text-muted-foreground">
+          Cuando se registren ventas, verás aquí su distribución.
+        </p>
+      </div>
+    }
+  </div>
+</hlm-card>

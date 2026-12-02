@@ -1,4 +1,99 @@
 <div #colorFormCard class="flex flex-col gap-4">
+  <section class="md:mx-4" aria-labelledby="colors-summary-title">
+    <div class="mb-3">
+      <h2 id="colors-summary-title" class="text-base font-semibold tracking-tight text-foreground">
+        Resumen de colores
+      </h2>
+      <p class="mt-0.5 text-sm text-muted-foreground">
+        Vista general de los colores y su uso en las variantes del catálogo.
+      </p>
+    </div>
+
+    @if (summaryData(); as summary) {
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <hlm-card class="rounded-[12px] bg-[#FFFFFF]">
+          <div hlmCardContent class="flex items-start justify-between gap-4">
+            <div class="min-w-0">
+              <p class="text-sm font-medium text-muted-foreground">Total de colores</p>
+              <p class="mt-2 text-3xl font-semibold tracking-tight tabular-nums text-foreground">
+                {{ summary.totalColor }}
+              </p>
+              <p class="mt-1 text-xs text-muted-foreground">Colores registrados</p>
+            </div>
+            <span
+              class="flex size-11 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-300"
+              aria-hidden="true"
+            >
+              <ng-icon name="lucidePalette" class="size-5" />
+            </span>
+          </div>
+        </hlm-card>
+
+        <hlm-card class="rounded-[12px] bg-[#FFFFFF]">
+          <div hlmCardContent class="flex items-start justify-between gap-4">
+            <div class="min-w-0">
+              <p class="text-sm font-medium text-muted-foreground">Último color agregado</p>
+              <p
+                class="mt-2 line-clamp-2 text-xl font-semibold leading-snug text-foreground"
+                [title]="summary.lastColorAdd"
+              >
+                {{ summary.lastColorAdd }}
+              </p>
+              <p class="mt-1 text-xs text-muted-foreground">Registro más reciente</p>
+            </div>
+            <span
+              class="flex size-11 shrink-0 items-center justify-center rounded-full bg-violet-50 text-violet-600 dark:bg-violet-950/60 dark:text-violet-300"
+              aria-hidden="true"
+            >
+              <ng-icon name="lucideClock" class="size-5" />
+            </span>
+          </div>
+        </hlm-card>
+
+        <hlm-card class="rounded-[12px] bg-[#FFFFFF] sm:col-span-2 lg:col-span-1">
+          <div hlmCardContent class="flex items-start justify-between gap-4">
+            <div class="min-w-0">
+              <p class="text-sm font-medium text-muted-foreground">Color más usado</p>
+              <p
+                class="mt-2 line-clamp-2 text-xl font-semibold leading-snug text-foreground"
+                [title]="summary.mostUsageColor.color_name"
+              >
+                {{ summary.mostUsageColor.color_name }}
+              </p>
+              <span
+                hlmBadge
+                variant="secondary"
+                class="mt-2 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
+              >
+                {{ summary.mostUsageColor.variant_total }}
+                {{ summary.mostUsageColor.variant_total === 1 ? 'variante' : 'variantes' }}
+              </span>
+            </div>
+            <span
+              class="flex size-11 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-300"
+              aria-hidden="true"
+            >
+              <ng-icon name="lucideTrendingUp" class="size-5" />
+            </span>
+          </div>
+        </hlm-card>
+      </div>
+    } @else if (summaryLoading()) {
+      <p
+        class="rounded-[12px] border border-dashed border-border bg-card px-4 py-6 text-sm text-muted-foreground"
+        role="status"
+      >
+        Cargando resumen de colores…
+      </p>
+    } @else {
+      <div
+        class="rounded-[12px] border border-dashed border-border bg-card px-4 py-6 text-sm text-muted-foreground"
+        role="status"
+      >
+        {{ summaryError() ?? 'No se pudo cargar el resumen de colores.' }}
+      </div>
+    }
+  </section>
   <!-- FORMULARIO PARA REGISTRAR COLORES -->
   <hlm-card class="md:mx-4 rounded-[12px] bg-[#FFFFFF]">
     <div hlmCardHeader>
@@ -14,12 +109,7 @@
     </div>
 
     <div hlmCardContent>
-      <form
-        [formGroup]="colorForm"
-        (ngSubmit)="onSubmit()"
-        novalidate
-        class="flex flex-col gap-6"
-      >
+      <form [formGroup]="colorForm" (ngSubmit)="onSubmit()" novalidate class="flex flex-col gap-6">
         <div hlmFieldGroup>
           <div class="grid gap-5 md:grid-cols-2">
             <div hlmField>
@@ -161,9 +251,7 @@
             </tr>
             <ng-template #acciones>
               <hlm-dropdown-menu>
-                <button hlmDropdownMenuItem type="button" (click)="editColor(c)">
-                  Editar
-                </button>
+                <button hlmDropdownMenuItem type="button" (click)="editColor(c)">Editar</button>
                 <hlm-dropdown-menu-separator />
                 <button
                   hlmDropdownMenuItem

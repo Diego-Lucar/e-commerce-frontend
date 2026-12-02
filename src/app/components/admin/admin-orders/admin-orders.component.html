@@ -1,1 +1,495 @@
-<p>admin-orders works!</p>
+<section
+  class="rounded-[12px] bg-[#FFFFFF] p-4 md:mx-4 md:p-5"
+  aria-labelledby="orders-table-title"
+>
+  <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <div class="flex items-center gap-2.5">
+        <h2 id="orders-table-title" class="text-base font-semibold tracking-tight text-foreground">
+          Pedidos registrados
+        </h2>
+        <span hlmBadge variant="secondary" class="tabular-nums">
+          {{ orders().length }} {{ orders().length === 1 ? 'pedido' : 'pedidos' }}
+        </span>
+      </div>
+      <p class="mt-0.5 text-sm text-muted-foreground">
+        Consulta la información del cliente, el estado y el detalle completo de cada orden.
+      </p>
+    </div>
+
+    <button
+      hlmBtn
+      type="button"
+      variant="outline"
+      size="sm"
+      [disabled]="loading()"
+      (click)="getAllOrders()"
+    >
+      <ng-icon name="lucideRotateCw" [class.animate-spin]="loading()" aria-hidden="true" />
+      Actualizar
+    </button>
+  </div>
+
+  @if (error() && orders().length === 0) {
+    <div
+      class="flex flex-col items-start gap-3 rounded-xl border border-dashed border-destructive/30 bg-destructive/5 px-4 py-6"
+      role="alert"
+    >
+      <p class="text-sm font-medium text-destructive">{{ error() }}</p>
+      <button hlmBtn type="button" variant="outline" size="sm" (click)="getAllOrders()">
+        <ng-icon name="lucideRotateCw" aria-hidden="true" />
+        Reintentar
+      </button>
+    </div>
+  } @else if (loading() && orders().length === 0) {
+    <div class="space-y-3 py-2" aria-hidden="true">
+      @for (row of [1, 2, 3, 4]; track row) {
+        <div class="flex items-center justify-between gap-4 rounded-lg border border-border/60 p-3">
+          <div class="h-4 w-32 animate-pulse rounded bg-muted"></div>
+          <div class="hidden h-4 w-40 animate-pulse rounded bg-muted sm:block"></div>
+          <div class="hidden h-4 w-24 animate-pulse rounded bg-muted md:block"></div>
+          <div class="h-5 w-20 animate-pulse rounded-full bg-muted"></div>
+          <div class="h-4 w-16 animate-pulse rounded bg-muted"></div>
+        </div>
+      }
+    </div>
+    <p class="sr-only" role="status">Cargando órdenes…</p>
+  } @else {
+    <div hlmTableContainer class="rounded-lg border border-border/70">
+      <table hlmTable>
+        <caption hlmTableCaption class="sr-only">
+          Listado de pedidos registrados
+        </caption>
+        <thead hlmTableHeader class="bg-muted/40">
+          <tr hlmTableRow class="hover:bg-transparent">
+            <th
+              hlmTableHead
+              class="px-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+            >
+              Orden
+            </th>
+            <th
+              hlmTableHead
+              class="px-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+            >
+              Cliente
+            </th>
+            <th
+              hlmTableHead
+              class="px-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+            >
+              Fecha
+            </th>
+            <th
+              hlmTableHead
+              class="px-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+            >
+              Artículos
+            </th>
+            <th
+              hlmTableHead
+              class="px-4 text-end text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+            >
+              Total
+            </th>
+            <th
+              hlmTableHead
+              class="px-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+            >
+              Estado
+            </th>
+            <th
+              hlmTableHead
+              class="w-24 px-4 text-end text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+            >
+              Acciones
+            </th>
+          </tr>
+        </thead>
+        <tbody hlmTableBody>
+          @if (orders().length === 0) {
+            <tr hlmTableRow class="hover:bg-transparent">
+              <td hlmTableCell colspan="7" class="py-12 text-center">
+                <div class="flex flex-col items-center gap-1 whitespace-normal">
+                  <span class="flex size-11 items-center justify-center rounded-full bg-muted">
+                    <ng-icon
+                      name="lucideShoppingBag"
+                      class="size-5 text-muted-foreground"
+                      aria-hidden="true"
+                    />
+                  </span>
+                  <p class="mt-2 text-sm font-medium text-foreground">No hay pedidos registrados</p>
+                  <p class="text-sm text-muted-foreground">
+                    Cuando los clientes realicen compras aparecerán en esta tabla.
+                  </p>
+                </div>
+              </td>
+            </tr>
+          } @else {
+            @for (o of orders(); track o.id) {
+              @let badge = statusMeta(o.status);
+              <tr hlmTableRow>
+                <td hlmTableCell class="px-4 py-3">
+                  <div class="flex flex-col">
+                    <button
+                      type="button"
+                      class="w-fit text-start font-semibold tabular-nums text-foreground transition-colors hover:text-blue-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xs"
+                      (click)="openOrderDetails(o)"
+                    >
+                      {{ o.orderNumber }}
+                    </button>
+                    <span class="text-xs tabular-nums text-muted-foreground"> ID #{{ o.id }} </span>
+                  </div>
+                </td>
+
+                <td hlmTableCell class="px-4 py-3">
+                  <div class="flex min-w-0 max-w-52 flex-col">
+                    <span class="truncate font-medium text-foreground" [title]="o.customer.name">
+                      {{ o.customer.name }}
+                    </span>
+                    <span class="truncate text-xs tabular-nums text-muted-foreground">
+                      {{ o.customer.phone }} · {{ o.delivery.district }}
+                    </span>
+                  </div>
+                </td>
+
+                <td hlmTableCell class="px-4 py-3 text-xs tabular-nums text-muted-foreground">
+                  <div class="flex flex-col">
+                    <span class="font-medium text-foreground">
+                      {{ o.createdAt | date: 'dd/MM/yyyy' }}
+                    </span>
+                    <span>{{ o.createdAt | date: 'HH:mm' }}</span>
+                  </div>
+                </td>
+
+                <td hlmTableCell class="px-4 py-3">
+                  <div class="flex items-center gap-1.5">
+                    <span hlmBadge variant="outline" class="tabular-nums">
+                      <ng-icon name="lucidePackage" aria-hidden="true" />
+                      {{ totalUnits(o) }} {{ totalUnits(o) === 1 ? 'und.' : 'unds.' }}
+                    </span>
+                    <span class="text-xs text-muted-foreground tabular-nums">
+                      ({{ o.items.length }} {{ o.items.length === 1 ? 'ítem' : 'ítems' }})
+                    </span>
+                  </div>
+                </td>
+
+                <td
+                  hlmTableCell
+                  class="px-4 py-3 text-end font-semibold tabular-nums text-foreground"
+                >
+                  {{ o.total | currency: 'PEN' : 'S/ ' : '1.2-2' }}
+                </td>
+
+                <td hlmTableCell class="px-4 py-3">
+                  <span hlmBadge variant="outline" [class]="badge.badgeClass">
+                    <span
+                      class="size-1.5 rounded-full"
+                      [class]="badge.dotClass"
+                      aria-hidden="true"
+                    ></span>
+                    {{ badge.label }}
+                  </span>
+                </td>
+
+                <td hlmTableCell class="px-4 py-3 text-end">
+                  <div class="inline-flex items-center justify-end gap-1">
+                    <button
+                      hlmBtn
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      [attr.aria-label]="'Ver detalles de ' + o.orderNumber"
+                      (click)="openOrderDetails(o)"
+                    >
+                      <ng-icon name="lucideEye" aria-hidden="true" />
+                    </button>
+
+                    <button
+                      hlmBtn
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      [hlmDropdownMenuTrigger]="acciones"
+                      [attr.aria-label]="'Abrir acciones de ' + o.orderNumber"
+                    >
+                      <ng-icon name="lucideMoreHorizontal" aria-hidden="true" />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+
+              <ng-template #acciones>
+                <hlm-dropdown-menu>
+                  <button hlmDropdownMenuItem type="button" (click)="openOrderDetails(o)">
+                    <ng-icon name="lucideEye" aria-hidden="true" />
+                    Ver detalles
+                  </button>
+                  @if (o.whatsappUrl) {
+                    <a
+                      hlmDropdownMenuItem
+                      [href]="o.whatsappUrl"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <ng-icon name="lucideMessageCircle" aria-hidden="true" />
+                      Enviar WhatsApp
+                    </a>
+                  }
+                  <hlm-dropdown-menu-separator />
+                  @for (nextStatus of getNextStatus(o.status); track nextStatus) {
+                    <button
+                      hlmDropdownMenuItem
+                      type="button"
+                      variant="destructive"
+                      (click)="updateOrderStatus(o, nextStatus, {status: nextStatus})"
+                    >
+                      <ng-icon name="lucideRefreshCw" aria-hidden="true" />
+                      {{statusLabel[nextStatus]}}
+                    </button>
+                  } @empty {
+                    <span>Estado final</span>
+                  }
+                </hlm-dropdown-menu>
+              </ng-template>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
+
+<!--! SHEET DERECHO CON EL DETALLE DEL PEDIDO -->
+<hlm-sheet
+  side="right"
+  [state]="detailSheetOpen() ? 'open' : 'closed'"
+  (stateChanged)="onDetailSheetStateChange($event)"
+  (closed)="onDetailSheetClosed()"
+>
+  <hlm-sheet-content
+    *hlmSheetPortal="let ctx"
+    class="data-[side=right]:w-full data-[side=right]:sm:max-w-lg gap-0 p-0 overflow-hidden"
+  >
+    @if (selectedOrder(); as order) {
+      @let badge = statusMeta(order.status);
+
+      <hlm-sheet-header class="border-b border-border/70 px-6 py-5 pr-12">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <h2 hlmSheetTitle class="text-lg font-semibold tracking-tight tabular-nums">
+            {{ order.orderNumber }}
+          </h2>
+          <span hlmBadge variant="outline" [class]="badge.badgeClass">
+            <span class="size-1.5 rounded-full" [class]="badge.dotClass" aria-hidden="true"></span>
+            {{ badge.label }}
+          </span>
+        </div>
+        <p hlmSheetDescription class="mt-1 text-xs">
+          Orden #{{ order.id }} · Registrada el {{ order.createdAt | date: 'dd/MM/yyyy · HH:mm' }}
+        </p>
+      </hlm-sheet-header>
+
+      <div class="flex flex-1 flex-col gap-5 overflow-y-auto px-6 py-5">
+        <!-- Cronología del pedido -->
+        <section
+          aria-labelledby="sheet-dates-heading"
+          class="rounded-xl border border-border/70 bg-muted/25 p-4"
+        >
+          <h3
+            id="sheet-dates-heading"
+            class="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+          >
+            <ng-icon name="lucideCalendar" class="size-3.5" aria-hidden="true" />
+            Cronología de la orden
+          </h3>
+          <dl class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div>
+              <dt class="flex items-center gap-1 text-xs text-muted-foreground">
+                <ng-icon name="lucideClock" class="size-3" aria-hidden="true" />
+                Creado
+              </dt>
+              <dd class="mt-0.5 text-xs font-medium tabular-nums text-foreground">
+                {{ order.createdAt | date: 'dd/MM/yyyy HH:mm' }}
+              </dd>
+            </div>
+            <div>
+              <dt class="flex items-center gap-1 text-xs text-muted-foreground">
+                <ng-icon name="lucideClock" class="size-3" aria-hidden="true" />
+                Expira
+              </dt>
+              <dd class="mt-0.5 text-xs font-medium tabular-nums text-foreground">
+                {{ order.expiresAt | date: 'dd/MM/yyyy HH:mm' }}
+              </dd>
+            </div>
+            <div>
+              <dt class="flex items-center gap-1 text-xs text-muted-foreground">
+                <ng-icon name="lucideCheckCircle2" class="size-3" aria-hidden="true" />
+                Completado
+              </dt>
+              <dd class="mt-0.5 text-xs font-medium tabular-nums text-foreground">
+                @if (order.completedAt) {
+                  {{ order.completedAt | date: 'dd/MM/yyyy HH:mm' }}
+                } @else {
+                  <span class="text-muted-foreground">Pendiente</span>
+                }
+              </dd>
+            </div>
+          </dl>
+        </section>
+
+        <!-- Datos del cliente y dirección -->
+        <div class="grid gap-4 sm:grid-cols-2">
+          <section
+            aria-labelledby="sheet-customer-heading"
+            class="rounded-xl border border-border/70 p-4"
+          >
+            <h3
+              id="sheet-customer-heading"
+              class="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+            >
+              <ng-icon name="lucideUser" class="size-3.5" aria-hidden="true" />
+              Cliente
+            </h3>
+            <div class="flex flex-col gap-2 text-sm">
+              <p class="font-semibold text-foreground">{{ order.customer.name }}</p>
+              <a
+                [href]="'tel:' + order.customer.phone"
+                class="inline-flex w-fit items-center gap-2 text-xs text-muted-foreground transition-colors hover:text-foreground"
+              >
+                <ng-icon name="lucidePhone" class="size-3.5 shrink-0" aria-hidden="true" />
+                <span class="tabular-nums">{{ order.customer.phone }}</span>
+              </a>
+              <a
+                [href]="'mailto:' + order.customer.email"
+                class="inline-flex min-w-0 items-center gap-2 text-xs text-muted-foreground transition-colors hover:text-foreground"
+              >
+                <ng-icon name="lucideMail" class="size-3.5 shrink-0" aria-hidden="true" />
+                <span class="truncate">{{ order.customer.email }}</span>
+              </a>
+            </div>
+          </section>
+
+          <section
+            aria-labelledby="sheet-delivery-heading"
+            class="rounded-xl border border-border/70 p-4"
+          >
+            <h3
+              id="sheet-delivery-heading"
+              class="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+            >
+              <ng-icon name="lucideMapPin" class="size-3.5" aria-hidden="true" />
+              Entrega
+            </h3>
+            <address class="flex flex-col gap-1 text-xs not-italic text-muted-foreground">
+              <span class="text-sm font-medium text-foreground">{{ order.delivery.street }}</span>
+              <span>{{ order.delivery.district }}</span>
+              <span>{{ order.delivery.province }}, {{ order.delivery.department }}</span>
+            </address>
+          </section>
+        </div>
+
+        <!-- Productos del pedido -->
+        <section aria-labelledby="sheet-items-heading" class="flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <h3
+              id="sheet-items-heading"
+              class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+            >
+              <ng-icon name="lucidePackage" class="size-3.5" aria-hidden="true" />
+              Productos ({{ order.items.length }})
+            </h3>
+            <span class="text-xs text-muted-foreground tabular-nums">
+              {{ totalUnits(order) }} {{ totalUnits(order) === 1 ? 'unidad' : 'unidades' }} en total
+            </span>
+          </div>
+
+          <ul class="flex flex-col gap-2.5">
+            @for (item of order.items; track item.variantId) {
+              <li class="rounded-xl border border-border/70 bg-background p-3.5">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="min-w-0 flex-1">
+                    <p class="font-medium text-foreground">{{ item.productName }}</p>
+                    <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
+                      <span hlmBadge variant="secondary" class="text-[11px]">
+                        Color: {{ item.colorName }}
+                      </span>
+                      <span hlmBadge variant="secondary" class="text-[11px]">
+                        Talla: {{ item.sizeName }}
+                      </span>
+                      <span class="text-[11px] tabular-nums text-muted-foreground">
+                        Var. #{{ item.variantId }}
+                      </span>
+                    </div>
+                  </div>
+                  <p class="shrink-0 text-sm font-semibold tabular-nums text-foreground">
+                    {{ item.subtotal | currency: 'PEN' : 'S/ ' : '1.2-2' }}
+                  </p>
+                </div>
+
+                <div
+                  class="mt-2.5 flex items-center justify-between border-t border-border/50 pt-2 text-xs text-muted-foreground"
+                >
+                  <span class="tabular-nums">
+                    Precio unitario: {{ item.unitPrice | currency: 'PEN' : 'S/ ' : '1.2-2' }}
+                  </span>
+                  <span class="font-medium tabular-nums text-foreground">
+                    Cantidad: ×{{ item.quantity }}
+                  </span>
+                </div>
+              </li>
+            }
+          </ul>
+        </section>
+
+        <!-- Resumen del total -->
+        <section
+          aria-labelledby="sheet-summary-heading"
+          class="rounded-xl border border-border/70 bg-muted/25 p-4"
+        >
+          <h3 id="sheet-summary-heading" class="sr-only">Resumen de pago</h3>
+          <div class="flex items-center justify-between text-xs text-muted-foreground">
+            <span>Artículos ({{ order.items.length }}) · {{ totalUnits(order) }} unds.</span>
+            <span class="tabular-nums">{{ order.total | currency: 'PEN' : 'S/ ' : '1.2-2' }}</span>
+          </div>
+          <div hlmSeparator class="my-3"></div>
+          <div class="flex items-center justify-between">
+            <span class="flex items-center gap-2 text-sm font-semibold text-foreground">
+              <ng-icon
+                name="lucideReceipt"
+                class="size-4 text-muted-foreground"
+                aria-hidden="true"
+              />
+              Total del pedido
+            </span>
+            <span class="text-lg font-bold tracking-tight tabular-nums text-foreground">
+              {{ order.total | currency: 'PEN' : 'S/ ' : '1.2-2' }}
+            </span>
+          </div>
+        </section>
+      </div>
+
+      <hlm-sheet-footer
+        class="flex-row items-center justify-between gap-2 border-t border-border/70 bg-muted/15 px-6 py-4"
+      >
+        @if (order.whatsappUrl) {
+          <a
+            hlmBtn
+            variant="outline"
+            [href]="order.whatsappUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 hover:text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+          >
+            <ng-icon name="lucideMessageCircle" aria-hidden="true" />
+            WhatsApp
+            <ng-icon name="lucideExternalLink" class="size-3.5" aria-hidden="true" />
+          </a>
+        } @else {
+          <span></span>
+        }
+
+        <button hlmBtn type="button" variant="default" hlmSheetClose>Cerrar</button>
+      </hlm-sheet-footer>
+    }
+  </hlm-sheet-content>
+</hlm-sheet>

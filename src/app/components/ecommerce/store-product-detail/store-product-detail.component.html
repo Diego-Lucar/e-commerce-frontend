@@ -138,22 +138,22 @@
         }
 
         <div class="mt-8 space-y-2">
-          <!-- TODO(carrito/pedido): conectar con el carrito cuando exista. -->
           <button
             hlmBtn
             variant="outline"
             type="button"
             class="h-12 w-full rounded-none border-stone-900 text-xs font-medium uppercase tracking-widest"
-            [disabled]="isSoldOut() || !hasStock()">
+            [disabled]="isSoldOut() || !hasStock()"
+            (click)="addToCart()">
             AÑADIR A LA CESTA
           </button>
-          <!-- TODO(carrito/pedido): conectar con el pedido cuando exista. -->
           <button
             hlmBtn
             variant="default"
             type="button"
             class="h-12 w-full rounded-none bg-stone-900 text-xs font-medium uppercase tracking-widest text-white hover:bg-stone-800"
-            [disabled]="isSoldOut() || !hasStock()">
+            [disabled]="isSoldOut() || !hasStock()"
+            (click)="buyNow()">
             COMPRAR AHORA
           </button>
         </div>

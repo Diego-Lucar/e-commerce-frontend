@@ -1,5 +1,5 @@
 import { CurrencyPipe } from '@angular/common';
-import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { ProductService } from '../../../core/services/product.service';
 import { Product, ProductImage } from '../../../core/models/product.model';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -26,11 +26,13 @@ import {
   lucidePencil,
   lucideSave,
   lucideTrash2,
+  lucideTrendingUp,
 } from '@ng-icons/lucide';
 import { CatalogService } from '../../../core/services/catalog.service';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { Router } from '@angular/router';
+import { DashboardService } from '../../../core/services/dashboard.service';
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 
@@ -64,6 +66,7 @@ const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
       lucideSave,
       lucideTrash2,
       lucideGroup,
+      lucideTrendingUp,
     }),
   ],
   styles: ``,
@@ -72,6 +75,7 @@ const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 export class AdminProductsComponent {
   private readonly productService = inject(ProductService);
   private readonly catalogService = inject(CatalogService);
+  private readonly dashboardService = inject(DashboardService);
   private readonly router = inject(Router);
   private readonly fb = inject(FormBuilder);
   private readonly notifyService = inject(NotificationService);
@@ -80,6 +84,12 @@ export class AdminProductsComponent {
   private readonly productFormCard = viewChild<ElementRef<HTMLElement>>('productFormCard');
 
   protected readonly products = signal<Product[]>([]);
+  protected readonly summaryData = this.dashboardService.summaryData;
+  protected readonly topSellingProduct = computed(
+    () => this.summaryData()?.bestProductsSelling?.[0] ?? null,
+  );
+  protected readonly loadingSummary = this.dashboardService.loading;
+  protected readonly errorSummary = this.dashboardService.error;
   protected readonly categories = this.catalogService.categories;
   protected readonly subCategories = this.catalogService.subCategories;
   protected readonly editingId = signal<number | null>(null);
@@ -118,6 +128,7 @@ export class AdminProductsComponent {
 
   ngOnInit(): void {
     this.loadProducts();
+    this.dashboardService.loadSummaryDates();
     this.catalogService.loadCategories();
     this.productForm.controls.subCategoryId.disable({ emitEvent: false });
     this.productForm.controls.categoryId.valueChanges.subscribe((categoryId) => {
@@ -179,6 +190,7 @@ export class AdminProductsComponent {
         this.products.update((current) => [...current, newProduct]);
         this.notifyService.created('producto');
         this.resetForm();
+        this.dashboardService.loadSummaryDates();
       },
       error: () => {
         this.error.set('Error al crear el producto');
@@ -208,6 +220,7 @@ export class AdminProductsComponent {
         this.loading.set(false);
         this.notifyService.updated('producto');
         this.resetForm();
+        this.dashboardService.loadSummaryDates();
       },
       error: () => {
         this.error.set('Error al actualizar el producto');
@@ -238,6 +251,7 @@ export class AdminProductsComponent {
         this.products.update((current) => current.filter((p) => p.id !== id));
         this.loading.set(false);
         this.notifyService.deleted('producto');
+        this.dashboardService.loadSummaryDates();
       },
       error: () => {
         this.error.set('Error al eliminar el producto');

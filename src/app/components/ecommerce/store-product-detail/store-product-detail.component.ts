@@ -1,13 +1,16 @@
 import { CurrencyPipe } from '@angular/common';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideArrowLeft, lucideChevronDown, lucideMinus, lucidePlus } from '@ng-icons/lucide';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { finalize } from 'rxjs';
 import { ProductDetail } from '../../../core/models/product-detail.model';
 import { ProductService } from '../../../core/services/product.service';
+import { CartService } from '../../../core/services/cart.service';
+import { CartItem } from '../../../core/models/order/cart.model';
+import { NotificationService } from '../../../core/services/notification.service';
 
 @Component({
   imports: [CurrencyPipe, RouterLink, NgIcon, HlmButton],
@@ -18,8 +21,11 @@ import { ProductService } from '../../../core/services/product.service';
 })
 export class StoreProductDetailComponent {
   private readonly activatedRoute = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly productService = inject(ProductService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly cartService = inject(CartService);
+  private readonly notifyService = inject(NotificationService);
 
   protected readonly productDetail = signal<ProductDetail | null>(null);
   protected readonly loading = signal(false);
@@ -137,9 +143,8 @@ export class StoreProductDetailComponent {
     this.selectColor(list[nextIndex].id);
 
     if (event.currentTarget instanceof HTMLElement) {
-      const radios = event.currentTarget.parentElement?.querySelectorAll<HTMLElement>(
-        '[role="radio"]',
-      );
+      const radios =
+        event.currentTarget.parentElement?.querySelectorAll<HTMLElement>('[role="radio"]');
       radios?.[nextIndex]?.focus();
     }
   }
@@ -150,20 +155,18 @@ export class StoreProductDetailComponent {
   // ─────────────────────────────────────────────────────────────────────
 
   ngOnInit(): void {
-    this.activatedRoute.paramMap
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((param) => {
-        const productIdParam = param.get('productId');
-        const productId = Number(productIdParam);
+    this.activatedRoute.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((param) => {
+      const productIdParam = param.get('productId');
+      const productId = Number(productIdParam);
 
-        if (productIdParam !== null && Number.isInteger(productId) && productId > 0) {
-          this.loadProductDetail(productId);
-          return;
-        }
+      if (productIdParam !== null && Number.isInteger(productId) && productId > 0) {
+        this.loadProductDetail(productId);
+        return;
+      }
 
-        this.productDetail.set(null);
-        this.error.set('El ID del producto no es válido.');
-      });
+      this.productDetail.set(null);
+      this.error.set('El ID del producto no es válido.');
+    });
   }
 
   protected loadProductDetail(productId: number): void {
@@ -182,5 +185,38 @@ export class StoreProductDetailComponent {
 
   protected imageUrl(imageId: number): string {
     return this.productService.imageUrl(imageId);
+  }
+
+  protected addToCart(notify = true): boolean {
+    const product = this.productDetail();
+    const variant = this.selectedVariant();
+
+    if (!product || !variant || !this.hasStock()) {
+      return false;
+    }
+
+    const cartItem: CartItem = {
+      variantId: variant.id,
+      productId: product.id,
+      productName: product.name,
+      colorName: variant.color.name,
+      sizeName: variant.size.name,
+      unitPrice: product.price,
+      quantity: this.quantity(),
+      maxStock: variant.availableStock,
+      imageId: product.images[0]?.id ?? null,
+    };
+
+    const added = this.cartService.addItem(cartItem);
+    if (added && notify) {
+      this.notifyService.addedToCart(product.name);
+    }
+    return added;
+  }
+
+  protected buyNow(): void {
+    if (this.addToCart(false)) {
+      void this.router.navigate(['/checkout']);
+    }
   }
 }

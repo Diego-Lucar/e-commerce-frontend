@@ -18,9 +18,18 @@ import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { HlmSeparatorImports } from '@spartan-ng/helm/separator';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideMoreHorizontal, lucidePlus, lucideSave } from '@ng-icons/lucide';
+import {
+  lucideClock,
+  lucideMoreHorizontal,
+  lucidePalette,
+  lucidePlus,
+  lucideSave,
+  lucideTrendingUp,
+} from '@ng-icons/lucide';
 import { NotificationService } from '../../../core/services/notification.service';
 import { ConfirmDialogService } from '../../../shared/components/confirm-dialog/confirm-dialog.service';
+import { DashboardService } from '../../../core/services/dashboard.service';
+import { HlmBadge } from '@spartan-ng/helm/badge';
 
 @Component({
   imports: [
@@ -34,9 +43,19 @@ import { ConfirmDialogService } from '../../../shared/components/confirm-dialog/
     HlmInputGroupImports,
     HlmSeparatorImports,
     NgIcon,
+    HlmBadge,
   ],
   selector: 'app-admin-colors',
-  providers: [provideIcons({ lucideMoreHorizontal, lucidePlus, lucideSave })],
+  providers: [
+    provideIcons({
+      lucideClock,
+      lucideMoreHorizontal,
+      lucidePalette,
+      lucidePlus,
+      lucideSave,
+      lucideTrendingUp,
+    }),
+  ],
   styles: ``,
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './admin-colors.component.html',
@@ -46,8 +65,12 @@ export class AdminColorsComponent {
   private readonly colorService = inject(ColorService);
   private readonly notificationService = inject(NotificationService);
   private readonly confirmDialog = inject(ConfirmDialogService);
+  private readonly dashboardService = inject(DashboardService);
 
   protected readonly colors = signal<Color[]>([]);
+  protected readonly summaryData = this.dashboardService.summaryData;
+  protected readonly summaryLoading = this.dashboardService.loading;
+  protected readonly summaryError = this.dashboardService.error;
   protected readonly loading = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly editingId = signal<number | null>(null);
@@ -61,6 +84,7 @@ export class AdminColorsComponent {
 
   ngOnInit(): void {
     this.loadColors();
+    this.dashboardService.loadSummaryDates();
   }
 
   //Obtener todos los colores
@@ -96,6 +120,7 @@ export class AdminColorsComponent {
         this.colorForm.reset();
         this.loading.set(false);
         this.notificationService.created('color');
+        this.dashboardService.loadSummaryDates();
       },
       error: () => {
         this.error.set('Error al crear color');
@@ -127,6 +152,7 @@ export class AdminColorsComponent {
         this.editingId.set(null);
         this.loading.set(false);
         this.notificationService.updated('color');
+        this.dashboardService.loadSummaryDates();
       },
       error: () => {
         this.error.set('Error al actualizar color');
@@ -158,6 +184,7 @@ export class AdminColorsComponent {
         this.colors.update((current) => current.filter((c) => c.id !== id));
         this.loading.set(false);
         this.notificationService.deleted('color');
+        this.dashboardService.loadSummaryDates();
       },
       error: () => {
         this.error.set('Error al eliminar color');

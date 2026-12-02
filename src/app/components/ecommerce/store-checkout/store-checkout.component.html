@@ -1,0 +1,687 @@
+<section class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:py-14">
+  @if (confirmedOrder(); as order) {
+    <!-- ── Estado B: Pedido Confirmado y Enlace a WhatsApp ─────────────── -->
+    <div class="mx-auto max-w-2xl border border-stone-200 bg-white p-6 sm:p-10">
+      <div class="flex items-center gap-3 text-emerald-800">
+        <span
+          class="inline-flex size-8 items-center justify-center rounded-full bg-emerald-100 text-emerald-800"
+          aria-hidden="true"
+        >
+          <ng-icon name="lucideCheck" class="size-4" />
+        </span>
+        <p class="text-sm font-medium">Pedido registrado con éxito</p>
+      </div>
+
+      <h1 class="mt-4 font-serif text-3xl font-medium text-stone-900 sm:text-4xl">
+        {{ order.orderNumber }}
+      </h1>
+      <p class="mt-2 text-sm leading-6 text-stone-600">
+        Separamos tus prendas en inventario. Envíanos el mensaje prellenado por WhatsApp para
+        coordinar el pago y pasar tu pedido a preparación.
+      </p>
+
+      <div
+        class="mt-6 flex items-start gap-3 border border-amber-200 bg-amber-50/70 px-4 py-3.5 text-xs leading-5 text-stone-800"
+      >
+        <ng-icon
+          name="lucideClock"
+          class="mt-0.5 size-4 shrink-0 text-amber-800"
+          aria-hidden="true"
+        />
+        <p>
+          Tu reserva estará activa durante <strong>6 horas</strong> (hasta las
+          <strong>{{ order.expiresAt | date: 'shortTime' }}</strong> del
+          {{ order.expiresAt | date: 'dd/MM/yyyy' }}). Si no se confirma en ese plazo, el stock se
+          liberará automáticamente.
+        </p>
+      </div>
+
+      <div class="mt-7">
+        <a
+          [href]="order.whatsappUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex h-12 w-full items-center justify-center gap-2.5 bg-emerald-800 px-6 text-sm font-medium text-white no-underline transition-colors hover:bg-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-900"
+        >
+          <ng-icon name="lucideMessageCircle" class="size-4" aria-hidden="true" />
+          <span>Confirmar pago por WhatsApp</span>
+        </a>
+        <p class="mt-2 text-center text-xs text-stone-600">
+          Si no se abrió una pestaña nueva automáticamente, pulsa el botón superior.
+        </p>
+      </div>
+
+      <div class="mt-8 grid gap-6 border-t border-stone-200 pt-6 sm:grid-cols-2">
+        <div>
+          <h2 class="text-xs font-semibold text-stone-900">Datos del cliente</h2>
+          <p class="mt-1.5 text-sm text-stone-700">{{ order.customer.name }}</p>
+          <p class="text-sm text-stone-600">{{ order.customer.email }}</p>
+          <p class="text-sm text-stone-600">Tel. {{ order.customer.phone }}</p>
+        </div>
+
+        <div>
+          <h2 class="text-xs font-semibold text-stone-900">Dirección de entrega</h2>
+          <p class="mt-1.5 text-sm text-stone-700">{{ order.delivery.street }}</p>
+          <p class="text-sm text-stone-600">
+            {{ order.delivery.district }}, {{ order.delivery.province }}
+          </p>
+          <p class="text-sm text-stone-600">{{ order.delivery.department }}</p>
+        </div>
+      </div>
+
+      <div class="mt-6 border-t border-stone-200 pt-6">
+        <h2 class="text-xs font-semibold text-stone-900">Prendas reservadas</h2>
+        <ul class="mt-3 divide-y divide-stone-200">
+          @for (item of order.items; track item.variantId) {
+            <li class="flex items-baseline justify-between gap-4 py-3 text-sm">
+              <div>
+                <p class="font-medium text-stone-900">
+                  {{ item.quantity }} × {{ item.productName }}
+                </p>
+                <p class="text-xs text-stone-600">{{ item.colorName }} · Talla {{ item.sizeName }}</p>
+              </div>
+              <p class="shrink-0 font-medium tabular-nums text-stone-900">
+                {{ item.subtotal | currency: 'PEN' : 'S/ ' : '1.2-2' }}
+              </p>
+            </li>
+          }
+        </ul>
+
+        <div
+          class="mt-4 flex items-baseline justify-between border-t border-stone-900 pt-4 text-base font-semibold text-stone-900"
+        >
+          <span>Total del pedido</span>
+          <span class="tabular-nums">{{ order.total | currency: 'PEN' : 'S/ ' : '1.2-2' }}</span>
+        </div>
+      </div>
+
+      <div class="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-stone-200 pt-6">
+        <a
+          routerLink="/tienda"
+          class="text-sm font-medium text-stone-700 underline underline-offset-4 hover:text-stone-900"
+        >
+          Seguir comprando en la tienda
+        </a>
+        <a
+          routerLink="/perfil"
+          class="text-sm font-medium text-stone-700 underline underline-offset-4 hover:text-stone-900"
+        >
+          Ir a mi cuenta
+        </a>
+      </div>
+    </div>
+  } @else if (isCartEmpty()) {
+    <!-- ── Estado Vacío ────────────────────────────────────────────────── -->
+    <div class="mx-auto max-w-lg py-16 text-center">
+      <div
+        class="mx-auto flex size-14 items-center justify-center rounded-full bg-stone-100 text-stone-600"
+        aria-hidden="true"
+      >
+        <ng-icon name="lucideShoppingBag" class="size-6" />
+      </div>
+      <h1 class="mt-5 font-serif text-3xl font-medium text-stone-900">Tu cesta está vacía</h1>
+      <p class="mt-2 text-sm text-stone-600">
+        Agrega al menos una prenda desde el catálogo para elegir tu dirección de envío y confirmar
+        tu pedido.
+      </p>
+      <a
+        routerLink="/tienda"
+        class="mt-7 inline-flex h-12 items-center justify-center bg-stone-900 px-8 text-sm font-medium text-white no-underline transition-colors hover:bg-stone-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900"
+      >
+        Explorar colección
+      </a>
+    </div>
+  } @else {
+    <!-- ── Estado A: Selección de Dirección y Resumen del Pedido ───────── -->
+    <a
+      routerLink="/tienda"
+      class="mb-6 inline-flex items-center gap-2 text-sm text-stone-600 transition-colors hover:text-stone-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-stone-900"
+    >
+      <ng-icon name="lucideArrowLeft" class="size-4" aria-hidden="true" />
+      <span>Seguir comprando</span>
+    </a>
+
+    <div class="mb-8 border-b border-stone-200 pb-5">
+      <h1 class="font-serif text-3xl font-medium text-stone-900 sm:text-4xl">Finalizar pedido</h1>
+      <p class="mt-1.5 text-sm text-stone-600">
+        Elige dónde recibirás tu compra y verifica el resumen antes de reservar tu stock.
+      </p>
+    </div>
+
+    <div class="grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
+      <!-- Columna izquierda: Datos del cliente y Dirección de envío -->
+      <div class="space-y-10 lg:col-span-7">
+        <!-- Datos de contacto -->
+        @if (currentUser(); as user) {
+          <section aria-labelledby="checkout-customer-heading" class="border-b border-stone-200 pb-8">
+            <div class="flex items-baseline justify-between gap-4">
+              <h2 id="checkout-customer-heading" class="font-serif text-xl font-medium text-stone-900">
+                Datos de contacto
+              </h2>
+              <span class="text-xs text-stone-600">Sesión activa</span>
+            </div>
+            <div class="mt-3 grid gap-2 text-sm text-stone-700 sm:grid-cols-3">
+              <div>
+                <p class="text-xs text-stone-600">Titular</p>
+                <p class="font-medium text-stone-900">{{ user.name }} {{ user.lastName }}</p>
+              </div>
+              <div>
+                <p class="text-xs text-stone-600">Correo</p>
+                <p class="truncate font-medium text-stone-900">{{ user.email }}</p>
+              </div>
+              <div>
+                <p class="text-xs text-stone-600">Teléfono</p>
+                <p class="font-medium text-stone-900">{{ user.phone }}</p>
+              </div>
+            </div>
+          </section>
+        }
+
+        <!-- Dirección de entrega -->
+        <section aria-labelledby="checkout-address-heading">
+          <div class="flex flex-wrap items-baseline justify-between gap-4">
+            <div>
+              <h2 id="checkout-address-heading" class="font-serif text-xl font-medium text-stone-900">
+                Dirección de entrega
+              </h2>
+              <p class="mt-1 text-sm text-stone-600">
+                Selecciona una dirección guardada o registra una nueva para este envío.
+              </p>
+            </div>
+
+            @if (addresses().length > 0 && !showAddressForm()) {
+              <button
+                type="button"
+                class="inline-flex min-h-9 items-center gap-1.5 text-sm font-medium text-stone-900 underline underline-offset-4 hover:text-stone-700"
+                (click)="toggleAddressForm(true)"
+              >
+                <ng-icon name="lucidePlus" class="size-4" aria-hidden="true" />
+                <span>Nueva dirección</span>
+              </button>
+            }
+          </div>
+
+          @if (loadingAddresses()) {
+            <p class="mt-6 text-sm text-stone-600" role="status">Cargando tus direcciones…</p>
+          } @else if (addressLoadError()) {
+            <div
+              class="mt-6 flex items-start gap-3 border border-red-200 bg-red-50 p-4 text-sm text-red-900"
+              role="alert"
+            >
+              <ng-icon
+                name="lucideAlertCircle"
+                class="mt-0.5 size-4 shrink-0 text-red-700"
+                aria-hidden="true"
+              />
+              <div>
+                <p>{{ addressLoadError() }}</p>
+                <button
+                  type="button"
+                  class="mt-1.5 font-medium underline"
+                  (click)="loadAddresses()"
+                >
+                  Reintentar
+                </button>
+              </div>
+            </div>
+          } @else {
+            @if (addresses().length > 0) {
+              <fieldset class="mt-5">
+                <legend class="sr-only">Elige una dirección de entrega</legend>
+                <div class="grid gap-3 sm:grid-cols-2">
+                  @for (addr of addresses(); track addr.id) {
+                    @let isSelected = selectedAddressId() === addr.id;
+                    <label
+                      class="relative flex cursor-pointer items-start gap-3 border p-4 transition-colors focus-within:ring-2 focus-within:ring-stone-900 focus-within:ring-offset-1"
+                      [class.border-stone-900]="isSelected"
+                      [class.bg-stone-50]="isSelected"
+                      [class.border-stone-200]="!isSelected"
+                      [class.hover:border-stone-400]="!isSelected"
+                    >
+                      <input
+                        type="radio"
+                        name="deliveryAddress"
+                        class="mt-1 size-4 accent-stone-900"
+                        [value]="addr.id"
+                        [checked]="isSelected"
+                        (change)="selectAddress(addr.id)"
+                      />
+                      <div class="min-w-0 flex-1 text-sm">
+                        <p class="font-medium text-stone-900">{{ addr.streetAddress }}</p>
+                        <p class="mt-0.5 text-stone-600">
+                          {{ addr.district }}, {{ addr.province }}
+                        </p>
+                        <p class="text-xs text-stone-600">{{ addr.department }}</p>
+                      </div>
+                    </label>
+                  }
+                </div>
+              </fieldset>
+            }
+
+            <!-- Formulario inline con Signal Forms para nueva dirección -->
+            @if (showAddressForm()) {
+              <form
+                (submit)="onSaveAddress($event)"
+                novalidate
+                class="mt-6 border border-stone-200 bg-stone-50/60 p-5 sm:p-6"
+              >
+                <div class="flex items-center justify-between gap-4">
+                  <div class="flex items-center gap-2">
+                    <ng-icon
+                      name="lucideMapPin"
+                      class="size-4 text-stone-700"
+                      aria-hidden="true"
+                    />
+                    <h3 class="text-sm font-semibold text-stone-900">
+                      {{
+                        addresses().length === 0
+                          ? 'Registra tu primera dirección de envío'
+                          : 'Nueva dirección de envío'
+                      }}
+                    </h3>
+                  </div>
+
+                  @if (addresses().length > 0) {
+                    <button
+                      type="button"
+                      class="text-xs font-medium text-stone-600 underline underline-offset-4 hover:text-stone-900"
+                      (click)="toggleAddressForm(false)"
+                    >
+                      Cancelar
+                    </button>
+                  }
+                </div>
+
+                <div class="mt-4 grid gap-4 sm:grid-cols-3">
+                  <div>
+                    <label for="addr-department" class="block text-xs font-medium text-stone-800">
+                      Departamento
+                    </label>
+                    <input
+                      id="addr-department"
+                      type="text"
+                      [formField]="addressForm.department"
+                      autocomplete="address-level1"
+                      placeholder="Ej. Lima"
+                      [attr.aria-invalid]="
+                        addressForm.department().touched() && addressForm.department().invalid()
+                      "
+                      aria-describedby="addr-department-error"
+                      class="mt-1.5 w-full border border-stone-300 bg-white px-3 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 focus:border-stone-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 disabled:bg-stone-100"
+                    />
+                    @if (
+                      addressForm.department().touched() &&
+                      addressForm.department().errors().length > 0
+                    ) {
+                      <p id="addr-department-error" class="mt-1 text-xs text-red-700">
+                        {{ addressForm.department().errors()[0].message }}
+                      </p>
+                    }
+                  </div>
+
+                  <div>
+                    <label for="addr-province" class="block text-xs font-medium text-stone-800">
+                      Provincia
+                    </label>
+                    <input
+                      id="addr-province"
+                      type="text"
+                      [formField]="addressForm.province"
+                      autocomplete="address-level2"
+                      placeholder="Ej. Lima"
+                      [attr.aria-invalid]="
+                        addressForm.province().touched() && addressForm.province().invalid()
+                      "
+                      aria-describedby="addr-province-error"
+                      class="mt-1.5 w-full border border-stone-300 bg-white px-3 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 focus:border-stone-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 disabled:bg-stone-100"
+                    />
+                    @if (
+                      addressForm.province().touched() && addressForm.province().errors().length > 0
+                    ) {
+                      <p id="addr-province-error" class="mt-1 text-xs text-red-700">
+                        {{ addressForm.province().errors()[0].message }}
+                      </p>
+                    }
+                  </div>
+
+                  <div>
+                    <label for="addr-district" class="block text-xs font-medium text-stone-800">
+                      Distrito
+                    </label>
+                    <input
+                      id="addr-district"
+                      type="text"
+                      [formField]="addressForm.district"
+                      placeholder="Ej. Miraflores"
+                      [attr.aria-invalid]="
+                        addressForm.district().touched() && addressForm.district().invalid()
+                      "
+                      aria-describedby="addr-district-error"
+                      class="mt-1.5 w-full border border-stone-300 bg-white px-3 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 focus:border-stone-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 disabled:bg-stone-100"
+                    />
+                    @if (
+                      addressForm.district().touched() && addressForm.district().errors().length > 0
+                    ) {
+                      <p id="addr-district-error" class="mt-1 text-xs text-red-700">
+                        {{ addressForm.district().errors()[0].message }}
+                      </p>
+                    }
+                  </div>
+                </div>
+
+                <div class="mt-4">
+                  <label for="addr-street" class="block text-xs font-medium text-stone-800">
+                    Calle, número y referencia
+                  </label>
+                  <input
+                    id="addr-street"
+                    type="text"
+                    [formField]="addressForm.streetAddress"
+                    autocomplete="street-address"
+                    placeholder="Ej. Av. Larco 345, Dpto. 402"
+                    [attr.aria-invalid]="
+                      addressForm.streetAddress().touched() &&
+                      addressForm.streetAddress().invalid()
+                    "
+                    aria-describedby="addr-street-error"
+                    class="mt-1.5 w-full border border-stone-300 bg-white px-3 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 focus:border-stone-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 disabled:bg-stone-100"
+                  />
+                  @if (
+                    addressForm.streetAddress().touched() &&
+                    addressForm.streetAddress().errors().length > 0
+                  ) {
+                    <p id="addr-street-error" class="mt-1 text-xs text-red-700">
+                      {{ addressForm.streetAddress().errors()[0].message }}
+                    </p>
+                  }
+                </div>
+
+                @if (addressSaveError()) {
+                  <p class="mt-3 text-xs text-red-700" role="alert">{{ addressSaveError() }}</p>
+                }
+
+                <div class="mt-5 flex justify-end">
+                  <button
+                    hlmBtn
+                    type="submit"
+                    class="h-10 rounded-none bg-stone-900 px-5 text-xs font-medium text-white hover:bg-stone-800"
+                    [disabled]="savingAddress()"
+                  >
+                    {{ savingAddress() ? 'Guardando…' : 'Guardar y usar esta dirección' }}
+                  </button>
+                </div>
+              </form>
+            }
+          }
+        </section>
+
+        <!-- Información sobre reserva y pago por WhatsApp -->
+        <section
+          aria-labelledby="checkout-payment-heading"
+          class="border-t border-stone-200 pt-8 text-sm text-stone-600"
+        >
+          <h2 id="checkout-payment-heading" class="font-serif text-xl font-medium text-stone-900">
+            Coordinación de pago
+          </h2>
+          <p class="mt-2 max-w-prose leading-6">
+            En IMILLA no realizamos cobros automáticos en esta pantalla. Al confirmar tu pedido
+            generamos tu código de orden, reservamos el stock por <strong>6 horas</strong> y
+            abrimos nuestro canal oficial de WhatsApp con el detalle exacto para que completes el
+            pago por transferencia, Yape o Plin.
+          </p>
+        </section>
+      </div>
+
+      <!-- Columna derecha: Resumen verificado del pedido -->
+      <aside
+        aria-labelledby="checkout-summary-heading"
+        class="border border-stone-200 bg-stone-50/70 p-6 sm:p-8 lg:col-span-5 lg:sticky lg:top-28"
+      >
+        <div class="flex items-center justify-between gap-4 border-b border-stone-200 pb-4">
+          <h2 id="checkout-summary-heading" class="font-serif text-xl font-medium text-stone-900">
+            Resumen ({{ totalItemsCount() }})
+          </h2>
+          <button
+            type="button"
+            class="inline-flex min-h-8 items-center gap-1.5 text-xs font-medium text-stone-600 underline-offset-4 hover:text-stone-900 hover:underline disabled:opacity-50"
+            [disabled]="loadingPreview()"
+            (click)="refreshPreview()"
+          >
+            <ng-icon
+              name="lucideRefreshCw"
+              class="size-3.5"
+              [class.animate-spin]="loadingPreview()"
+              aria-hidden="true"
+            />
+            <span>Revalidar stock</span>
+          </button>
+        </div>
+
+        @if (previewError()) {
+          <div
+            class="mt-4 flex items-start gap-2.5 border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950"
+            role="alert"
+          >
+            <ng-icon
+              name="lucideAlertCircle"
+              class="mt-0.5 size-4 shrink-0 text-amber-800"
+              aria-hidden="true"
+            />
+            <div>
+              <p>{{ previewError() }}</p>
+              <button
+                type="button"
+                class="mt-1 font-semibold underline"
+                (click)="refreshPreview()"
+              >
+                Intentar nuevamente
+              </button>
+            </div>
+          </div>
+        }
+
+        @if (orderError()) {
+          <div
+            class="mt-4 flex items-start gap-2.5 border border-red-200 bg-red-50 p-3 text-xs text-red-900"
+            role="alert"
+          >
+            <ng-icon
+              name="lucideAlertCircle"
+              class="mt-0.5 size-4 shrink-0 text-red-700"
+              aria-hidden="true"
+            />
+            <p>{{ orderError() }}</p>
+          </div>
+        }
+
+        @if (preview(); as currentPreview) {
+          @if (!currentPreview.valid && currentPreview.messages.length > 0) {
+            <div
+              class="mt-4 flex items-start gap-2.5 border border-red-200 bg-red-50 p-3 text-xs text-red-900"
+              role="alert"
+            >
+              <ng-icon
+                name="lucideAlertCircle"
+                class="mt-0.5 size-4 shrink-0 text-red-700"
+                aria-hidden="true"
+              />
+              <div class="space-y-1">
+                <p class="font-semibold">Hay cambios de disponibilidad en tu cesta:</p>
+                <ul class="list-disc space-y-0.5 pl-4">
+                  @for (msg of currentPreview.messages; track msg) {
+                    <li>{{ msg }}</li>
+                  }
+                </ul>
+              </div>
+            </div>
+          }
+        }
+
+        <ul class="mt-4 divide-y divide-stone-200">
+          @for (item of cartItems(); track item.variantId) {
+            @let line = getPreviewLine(item.variantId);
+            @let isUnavailable = line !== undefined && !line.available;
+
+            <li class="py-4">
+              <div class="flex gap-3.5">
+                <a
+                  [routerLink]="['/tienda/producto', item.productId, 'detalle']"
+                  class="block h-24 w-20 shrink-0 overflow-hidden bg-stone-200/60"
+                >
+                  @if (item.imageId) {
+                    <img
+                      [src]="imageUrl(item.imageId)"
+                      [alt]="item.productName"
+                      class="h-full w-full object-cover"
+                      loading="lazy"
+                    />
+                  } @else {
+                    <div
+                      class="flex h-full w-full items-center justify-center text-[11px] text-stone-600"
+                    >
+                      Sin foto
+                    </div>
+                  }
+                </a>
+
+                <div class="flex min-w-0 flex-1 flex-col justify-between">
+                  <div>
+                    <div class="flex items-start justify-between gap-2">
+                      <a
+                        [routerLink]="['/tienda/producto', item.productId, 'detalle']"
+                        class="text-sm font-medium text-stone-900 no-underline hover:underline"
+                      >
+                        {{ line?.productName ?? item.productName }}
+                      </a>
+                      <button
+                        type="button"
+                        class="inline-flex size-6 items-center justify-center text-stone-500 transition-colors hover:text-red-700"
+                        aria-label="Quitar prenda del pedido"
+                        (click)="removeCartItem(item.variantId)"
+                      >
+                        <ng-icon name="lucideTrash2" class="size-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
+
+                    <p class="mt-0.5 text-xs text-stone-600">
+                      {{ line?.colorName ?? item.colorName }} · Talla
+                      {{ line?.sizeName ?? item.sizeName }}
+                    </p>
+                  </div>
+
+                  <div class="mt-2 flex items-center justify-between gap-2">
+                    <div class="inline-flex items-center border border-stone-300 bg-white">
+                      <button
+                        type="button"
+                        class="flex size-7 items-center justify-center text-stone-700 hover:bg-stone-100 disabled:opacity-40"
+                        aria-label="Disminuir cantidad"
+                        [disabled]="loadingPreview() || submittingOrder()"
+                        (click)="changeItemQuantity(item.variantId, item.quantity, -1)"
+                      >
+                        <ng-icon name="lucideMinus" class="size-3" aria-hidden="true" />
+                      </button>
+                      <span class="w-7 text-center text-xs font-medium tabular-nums text-stone-900">
+                        {{ item.quantity }}
+                      </span>
+                      <button
+                        type="button"
+                        class="flex size-7 items-center justify-center text-stone-700 hover:bg-stone-100 disabled:opacity-40"
+                        aria-label="Aumentar cantidad"
+                        [disabled]="
+                          loadingPreview() ||
+                          submittingOrder() ||
+                          item.quantity >= (line?.availableStock ?? item.maxStock)
+                        "
+                        (click)="changeItemQuantity(item.variantId, item.quantity, 1)"
+                      >
+                        <ng-icon name="lucidePlus" class="size-3" aria-hidden="true" />
+                      </button>
+                    </div>
+
+                    <p class="text-sm font-semibold tabular-nums text-stone-900">
+                      {{
+                        line?.subtotal ?? item.unitPrice * item.quantity
+                          | currency: 'PEN' : 'S/ ' : '1.2-2'
+                      }}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              @if (isUnavailable && line) {
+                <div
+                  class="mt-2.5 flex items-center justify-between gap-2 border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-900"
+                >
+                  <span>{{ line.message }}</span>
+                  @if (line.availableStock > 0) {
+                    <button
+                      type="button"
+                      class="shrink-0 font-semibold underline"
+                      (click)="adjustToAvailableStock(item.variantId, line.availableStock)"
+                    >
+                      Ajustar a {{ line.availableStock }}
+                    </button>
+                  } @else {
+                    <button
+                      type="button"
+                      class="shrink-0 font-semibold underline"
+                      (click)="removeCartItem(item.variantId)"
+                    >
+                      Quitar
+                    </button>
+                  }
+                </div>
+              }
+            </li>
+          }
+        </ul>
+
+        <div class="mt-4 space-y-2 border-t border-stone-200 pt-4 text-sm">
+          <div class="flex items-baseline justify-between text-stone-600">
+            <span>Prendas ({{ totalItemsCount() }})</span>
+            <span class="tabular-nums">
+              {{ displayTotal() | currency: 'PEN' : 'S/ ' : '1.2-2' }}
+            </span>
+          </div>
+          <div class="flex items-baseline justify-between text-stone-600">
+            <span>Envío</span>
+            <span class="text-xs">Por coordinar en WhatsApp</span>
+          </div>
+          <div
+            class="flex items-baseline justify-between border-t border-stone-900 pt-3 text-base font-semibold text-stone-900"
+          >
+            <span>Total a pagar</span>
+            <span class="tabular-nums">
+              {{ displayTotal() | currency: 'PEN' : 'S/ ' : '1.2-2' }}
+            </span>
+          </div>
+        </div>
+
+        <div class="mt-6">
+          <button
+            type="button"
+            class="flex h-12 w-full items-center justify-center gap-2 bg-stone-900 px-6 text-sm font-medium text-white transition-colors hover:bg-stone-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900 disabled:cursor-not-allowed disabled:bg-stone-300 disabled:text-stone-600"
+            [disabled]="!canConfirmOrder()"
+            (click)="confirmOrder()"
+          >
+            @if (submittingOrder()) {
+              <span>Registrando pedido…</span>
+            } @else if (loadingPreview()) {
+              <span>Verificando stock…</span>
+            } @else {
+              <ng-icon name="lucideMessageCircle" class="size-4" aria-hidden="true" />
+              <span>Confirmar y continuar por WhatsApp</span>
+            }
+          </button>
+
+          @if (selectedAddressId() === null && !loadingAddresses()) {
+            <p class="mt-2 text-center text-xs text-stone-600">
+              Guarda o selecciona una dirección de entrega para habilitar la confirmación.
+            </p>
+          }
+        </div>
+      </aside>
+    </div>
+  }
+</section>
