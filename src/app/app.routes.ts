@@ -143,9 +143,22 @@ export const routes: Routes = [
   {
     path: 'perfil',
     canActivate: [authGuard],
+    component: EcommerceLayoutComponent,
+    children: [
+      {
+        path: '',
+        loadComponent: () =>
+          import('./components/ecommerce/profile/profile.component').then(
+            (e) => e.ProfileComponent,
+          ),
+      },
+    ],
+  },
+  {
+    path: '**',
     loadComponent: () =>
-      import('./components/ecommerce/profile/profile.component').then(
-        (e) => e.ProfileComponent,
+      import('./components/ecommerce/not-found/not-found.component').then(
+        (e) => e.NotFoundComponent,
       ),
   },
 ];

@@ -1,0 +1,106 @@
+<div class="relative isolate flex min-h-dvh flex-col overflow-hidden bg-stone-50 text-stone-900">
+  <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10">
+    <div
+      class="absolute -right-32 -top-32 size-[28rem] rounded-full bg-amber-100/80 blur-3xl"
+    ></div>
+    <div class="absolute -left-24 bottom-0 size-80 rounded-full bg-stone-200/60 blur-3xl"></div>
+    <div class="absolute inset-y-0 left-1/2 hidden w-px bg-stone-200 md:block"></div>
+  </div>
+
+  <header class="px-6 py-6 sm:px-10">
+    <a
+      class="font-serif text-xl font-semibold tracking-wide text-stone-900 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-stone-900"
+      routerLink="/"
+    >
+      IMILLA
+    </a>
+  </header>
+
+  <main class="flex flex-1 items-center px-6 pb-16 sm:px-10">
+    <div
+      class="mx-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-20"
+    >
+      <div>
+        <p
+          class="inline-flex items-center gap-2 rounded-full border border-amber-800/30 bg-amber-50 px-3.5 py-1.5 text-[0.7rem] font-medium uppercase tracking-[0.18em] text-amber-900"
+        >
+          <span class="size-1.5 rounded-full bg-amber-700" aria-hidden="true"></span>
+          Error 404
+        </p>
+
+        <h1
+          #heading
+          tabindex="-1"
+          class="mt-6 max-w-xl text-balance font-serif text-4xl font-medium leading-[1.05] tracking-tight focus:outline-none sm:text-5xl lg:text-6xl"
+        >
+          Esta página se fue de compras
+        </h1>
+
+        <p class="mt-5 max-w-md text-base leading-7 text-stone-600">
+          El enlace puede estar roto o la página ya no existe. La buena noticia: la tienda sigue
+          abierta.
+        </p>
+
+        <div class="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <a
+            hlmBtn
+            routerLink="/tienda"
+            class="h-11 rounded-none bg-stone-900 px-7 text-sm font-medium tracking-wide text-white hover:bg-stone-800 focus-visible:ring-2 focus-visible:ring-stone-900 focus-visible:ring-offset-2"
+          >
+            Volver a la tienda
+          </a>
+          <a
+            hlmBtn
+            variant="ghost"
+            routerLink="/"
+            class="h-11 rounded-none px-5 text-sm font-medium text-stone-700 hover:bg-stone-200/60 hover:text-stone-900 focus-visible:ring-2 focus-visible:ring-stone-900"
+          >
+            Ir al inicio
+          </a>
+        </div>
+      </div>
+
+      <div aria-hidden="true" class="relative mx-auto w-full max-w-sm lg:justify-self-end">
+        <div
+          class="absolute -right-3 -top-3 z-10 rotate-6 rounded-full bg-amber-800 px-3 py-1 text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-white shadow-sm"
+        >
+          Agotado
+        </div>
+
+        <div
+          class="border border-stone-300 bg-white shadow-[0_30px_60px_-30px_rgba(28,25,23,0.35)]"
+        >
+          <div
+            class="relative flex aspect-[4/5] items-center justify-center overflow-hidden bg-stone-100"
+          >
+            <div
+               /* class="absolute inset-0 opacity-[0.07] bg-[repeating-linear-gradient(135deg,#1c1917_0,#1c1917_1px,transparent_1px,transparent_14px)]" */
+            ></div>
+            <p
+              class="relative font-serif text-[8rem] font-semibold leading-none tracking-tighter text-stone-900 sm:text-[10rem]"
+            >
+              404
+            </p>
+            <span
+              class="absolute bottom-4 left-4 rounded-full border border-stone-400/60 px-2.5 py-1 text-[0.6rem] uppercase tracking-[0.2em] text-stone-500"
+            >
+              Sin stock
+            </span>
+          </div>
+
+          <div class="flex items-center justify-between gap-4 border-t border-stone-200 px-5 py-4">
+            <div>
+              <p class="text-xs text-stone-500">Página no encontrada</p>
+              <p class="mt-0.5 text-sm font-medium text-stone-900">Esta prenda no existe</p>
+            </div>
+            <p class="font-serif text-lg text-stone-400">—</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="px-6 pb-8 text-xs text-stone-500 sm:px-10">
+    © {{ year }} IMILLA · Corte, caída y actitud.
+  </footer>
+</div>
