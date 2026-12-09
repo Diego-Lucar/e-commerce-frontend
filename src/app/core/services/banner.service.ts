@@ -39,10 +39,19 @@ export class BannerService {
     return this.api.get<Banner>(`${this.resource}/${id}`);
   }
 
-  upload(file: File): Observable<Banner> {
+  upload(file: File, mobileFile?: File | null): Observable<Banner> {
     const formData = new FormData();
     formData.append('file', file);
+    if (mobileFile) {
+      formData.append('mobileFile', mobileFile);
+    }
     return this.api.post<Banner>(this.resource, formData);
+  }
+
+  updateMobileImage(id: number, file: File): Observable<Banner> {
+    const formData = new FormData();
+    formData.append('mobileFile', file);
+    return this.api.put<Banner>(`${this.resource}/${id}`, formData);
   }
 
   changeStatus(id: number, active: boolean): Observable<Banner> {

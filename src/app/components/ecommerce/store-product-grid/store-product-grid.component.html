@@ -2,13 +2,24 @@
   @for (product of products(); track product.id) {
     <article class="min-w-0">
       @if (imageUrl(product); as image) {
-        <a [routerLink]="['/tienda/producto', product.id, 'detalle']">
+        <a class="product-link relative block overflow-hidden" [class.all-products]="showAlternateImage()" [class.has-alternate]="showAlternateImage() && product.images.length > 1" [routerLink]="['/tienda/producto', product.id, 'detalle']">
           <img
-            class="aspect-[3/4] w-full bg-stone-100 object-cover"
+            class="product-image product-image-primary aspect-[3/4] w-full bg-stone-100 object-cover"
             [src]="image"
             [alt]="product.name"
             loading="lazy"
           />
+          @if (showAlternateImage()) {
+            @if (imageUrl(product, 1); as alternateImage) {
+              <img
+                class="product-image product-image-alt absolute inset-0 aspect-[3/4] h-full w-full bg-stone-100 object-cover opacity-0"
+                [src]="alternateImage"
+                alt=""
+                aria-hidden="true"
+                loading="lazy"
+              />
+            }
+          }
         </a>
       } @else {
         <div
