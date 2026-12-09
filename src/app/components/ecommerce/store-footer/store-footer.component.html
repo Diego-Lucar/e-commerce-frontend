@@ -1,105 +1,68 @@
-<footer class="bg-black text-white">
-  <div class="mx-auto max-w-7xl px-4 py-12">
-    <div class="grid grid-cols-2 gap-8 md:grid-cols-4">
-
-      <div>
-        <a
-          class="font-serif text-xl font-semibold tracking-wide text-white no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-          routerLink="/">IMILLA</a>
-        <p class="mt-3 max-w-xs text-sm leading-6 text-white/70">Corte, caída y actitud.</p>
+<footer class="relative overflow-hidden bg-[#080808] text-stone-50">
+  <div class="relative z-10 mx-auto max-w-7xl px-5 pt-14 sm:px-8 sm:pt-16">
+    <div class="grid grid-cols-2 gap-x-8 gap-y-10 md:grid-cols-4 md:gap-x-12">
+      <div class="col-span-2 md:col-span-1">
+        <h2 class="bg-gradient-to-r from-[#d6b27a] via-white to-[#d6b27a] bg-clip-text text-sm font-semibold uppercase tracking-[0.2em] text-transparent">IMILLA</h2>
+        <p class="mt-4 max-w-xs text-sm leading-6 text-white/70">Corte, caída y actitud.</p>
       </div>
 
       <nav aria-labelledby="footer-tienda">
-        <h2 id="footer-tienda" class="text-xs font-medium uppercase tracking-widest text-white">TIENDA</h2>
+        <h2 id="footer-tienda" class="text-sm font-semibold tracking-wide text-white">Tienda</h2>
         <ul class="mt-4 space-y-3 p-0">
           @for (category of categories(); track category.id) {
-          <li>
-            <a
-              class="text-sm text-white/70 hover:text-white focus-visible:text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-              [routerLink]="['/tienda/categoria', category.id]">{{ category.name }}</a>
-          </li>
+            <li>
+              <a class="text-sm text-white/70 transition-colors hover:text-white focus-visible:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white" [routerLink]="['/tienda/categoria', category.id]">{{ category.name }}</a>
+            </li>
           }
         </ul>
       </nav>
 
       <nav aria-labelledby="footer-ayuda">
-        <h2 id="footer-ayuda" class="text-xs font-medium uppercase tracking-widest text-white">AYUDA</h2>
+        <h2 id="footer-ayuda" class="text-sm font-semibold tracking-wide text-white">Ayuda</h2>
         <ul class="mt-4 space-y-3 p-0">
-          <!-- TODO: crear ruta para Contacto -->
-          <li>
-            <a
-              class="text-sm text-white/70 hover:text-white focus-visible:text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-              href="#">Contacto</a>
-          </li>
-          <!-- TODO: crear ruta para Libro de Reclamaciones -->
-          <li>
-            <a
-              class="text-sm text-white/70 hover:text-white focus-visible:text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-              href="#">Libro de Reclamaciones</a>
-          </li>
-          <!-- TODO: crear ruta para Envíos y devoluciones -->
-          <li>
-            <a
-              class="text-sm text-white/70 hover:text-white focus-visible:text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-              href="#">Envíos y devoluciones</a>
-          </li>
-          <!-- TODO: crear ruta para Preguntas frecuentes -->
-          <li>
-            <a
-              class="text-sm text-white/70 hover:text-white focus-visible:text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-              href="#">Preguntas frecuentes</a>
-          </li>
+          <li><a class="text-sm text-white/70 transition-colors hover:text-white focus-visible:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white" href="#">Contacto</a></li>
+          <li><a class="text-sm text-white/70 transition-colors hover:text-white focus-visible:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white" href="#">Libro de Reclamaciones</a></li>
+          <li><a class="text-sm text-white/70 transition-colors hover:text-white focus-visible:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white" href="#">Envíos y devoluciones</a></li>
+          <li><a class="text-sm text-white/70 transition-colors hover:text-white focus-visible:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white" href="#">Preguntas frecuentes</a></li>
         </ul>
       </nav>
 
       <nav aria-labelledby="footer-siguenos">
-        <h2 id="footer-siguenos" class="text-xs font-medium uppercase tracking-widest text-white">SÍGUENOS</h2>
-        <ul class="mt-4 flex items-center gap-1 p-0">
-          <li>
-            <!-- TODO: reemplazar por la URL real de Instagram -->
-            <a hlmBtn variant="ghost" size="icon" href="#" aria-label="Instagram"
-              class="text-white/70 hover:bg-white/10 hover:text-white focus-visible:text-white focus-visible:ring-2 focus-visible:ring-white">
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="size-4">
-                <path
-                  d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.7 3.7 0 0 1-1.38-.9 3.7 3.7 0 0 1-.9-1.38c-.16-.42-.36-1.06-.41-2.23C2.17 15.58 2.16 15.2 2.16 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41C8.42 2.17 8.8 2.16 12 2.16zM12 0C8.74 0 8.33.01 7.05.07 5.78.13 4.9.33 4.14.63c-.79.3-1.46.72-2.13 1.38C1.35 2.68.94 3.35.63 4.14.33 4.9.13 5.78.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.06 1.27.26 2.15.56 2.91.3.79.72 1.46 1.38 2.13.67.66 1.34 1.08 2.13 1.38.76.3 1.64.5 2.91.56C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c1.27-.06 2.15-.26 2.91-.56.79-.3 1.46-.72 2.13-1.38.66-.67 1.08-1.34 1.38-2.13.3-.76.5-1.64.56-2.91.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.06-1.27-.26-2.15-.56-2.91-.3-.79-.72-1.46-1.38-2.13-.67-.66-1.34-1.08-2.13-1.38-.76-.3-1.64-.5-2.91-.56C15.67.01 15.26 0 12 0z" />
-                <path d="M12 5.84a6.16 6.16 0 1 0 0 12.32 6.16 6.16 0 0 0 0-12.32zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8z" />
-                <circle cx="18.41" cy="5.59" r="1.44" />
-              </svg>
-            </a>
-          </li>
-          <li>
-            <!-- TODO: reemplazar por la URL real de Facebook -->
-            <a hlmBtn variant="ghost" size="icon" href="#" aria-label="Facebook"
-              class="text-white/70 hover:bg-white/10 hover:text-white focus-visible:text-white focus-visible:ring-2 focus-visible:ring-white">
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="size-4">
-                <path
-                  d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.09 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.89v2.25h3.33l-.53 3.49h-2.8V24C19.61 23.09 24 18.1 24 12.07z" />
-              </svg>
-            </a>
-          </li>
-          <li>
-            <!-- TODO: reemplazar por la URL real de TikTok -->
-            <a hlmBtn variant="ghost" size="icon" href="#" aria-label="TikTok"
-              class="text-white/70 hover:bg-white/10 hover:text-white focus-visible:text-white focus-visible:ring-2 focus-visible:ring-white">
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="size-4">
-                <path
-                  d="M12.53.02C13.84 0 15.14.01 16.44 0c.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" />
-              </svg>
-            </a>
-          </li>
+        <h2 id="footer-siguenos" class="text-sm font-semibold tracking-wide text-white">Síguenos</h2>
+        <ul class="mt-4 space-y-3 p-0">
+          <li><a class="text-sm text-white/70 transition-colors hover:text-white focus-visible:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white" href="#">Instagram</a></li>
+          <li><a class="text-sm text-white/70 transition-colors hover:text-white focus-visible:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white" href="#">Facebook</a></li>
+          <li><a class="text-sm text-white/70 transition-colors hover:text-white focus-visible:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white" href="#">TikTok</a></li>
         </ul>
       </nav>
     </div>
 
-    <div hlmSeparator aria-hidden="true" class="my-8 bg-white/15"></div>
+    <div class="mt-12 flex flex-col gap-5 border-t border-white/15 py-6 sm:flex-row sm:items-center sm:justify-between">
+      <div class="space-y-1">
+        <p class="text-xs font-medium tracking-wide text-white/75">IMILLA · Tienda de ropa</p>
+        <p class="text-xs text-white/55">© {{ year }} IMILLA. Todos los derechos reservados.</p>
+      </div>
 
-    <div class="flex items-center justify-between gap-4">
-      <p class="text-xs text-white/60">© {{ year }} Imilla. Todos los derechos reservados.</p>
-      <button hlmBtn variant="ghost" size="icon" type="button" aria-label="Volver arriba"
-        class="size-10 rounded-full bg-white text-black hover:bg-white/90 hover:text-black focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
-        (click)="scrollToTop()">
-        <ng-icon name="lucideChevronUp" class="size-4" aria-hidden="true" />
-      </button>
+      <div class="flex items-center gap-2 sm:ml-auto">
+        <a href="#" aria-label="Instagram" class="inline-flex size-10 items-center justify-center rounded-full text-white/75 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="size-4">
+            <path d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.7 3.7 0 0 1-1.38-.9 3.7 3.7 0 0 1-.9-1.38c-.16-.42-.36-1.06-.41-2.23C2.17 15.58 2.16 15.2 2.16 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41C8.42 2.17 8.8 2.16 12 2.16zM12 0C8.74 0 8.33.01 7.05.07 5.78.13 4.9.33 4.14.63c-.79.3-1.46.72-2.13 1.38C1.35 2.68.94 3.35.63 4.14.33 4.9.13 5.78.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.06 1.27.26 2.15.56 2.91.3.79.72 1.46 1.38 2.13.67.66 1.34 1.08 2.13 1.38.76.3 1.64.5 2.91.56C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c1.27-.06 2.15-.26 2.91-.56.79-.3 1.46-.72 2.13-1.38.66-.67 1.08-1.34 1.38-2.13.3-.76.5-1.64.56-2.91.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.06-1.27-.26-2.15-.56-2.91-.3-.79-.72-1.46-1.38-2.13-.67-.66-1.34-1.08-2.13-1.38-.76-.3-1.64-.5-2.91-.56C15.67.01 15.26 0 12 0z" />
+            <path d="M12 5.84a6.16 6.16 0 1 0 0 12.32 6.16 6.16 0 0 0 0-12.32zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8z" />
+            <circle cx="18.41" cy="5.59" r="1.44" />
+          </svg>
+        </a>
+        <a href="#" aria-label="Facebook" class="inline-flex size-10 items-center justify-center rounded-full text-white/75 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="size-4"><path d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.09 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.89v2.25h3.33l-.53 3.49h-2.8V24C19.61 23.09 24 18.1 24 12.07z" /></svg>
+        </a>
+        <a href="#" aria-label="TikTok" class="inline-flex size-10 items-center justify-center rounded-full text-white/75 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="size-4"><path d="M12.53.02C13.84 0 15.14.01 16.44 0c.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" /></svg>
+        </a>
+        <button hlmBtn variant="ghost" size="icon" type="button" aria-label="Volver arriba" class="ml-2 size-10 rounded-full text-white/75 transition-colors hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-white" (click)="scrollToTop()">
+          <ng-icon name="lucideChevronUp" class="size-4" aria-hidden="true" />
+        </button>
+      </div>
     </div>
   </div>
+
+  <span class="pointer-events-none absolute inset-x-0 bottom-0 z-0 select-none whitespace-nowrap text-center font-serif text-[clamp(4rem,18vw,16rem)] font-semibold leading-[0.76] tracking-[0.015em] text-white/[0.045]" aria-hidden="true">IMILLA</span>
 </footer>

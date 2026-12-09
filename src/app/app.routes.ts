@@ -17,6 +17,14 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'tienda/productos',
+        data: { view: 'all-products' },
+        loadComponent: () =>
+          import('./components/ecommerce/store-page/store-page.component').then(
+            (e) => e.StorePageComponent,
+          ),
+      },
+      {
         path: 'tienda',
         loadComponent: () =>
           import('./components/ecommerce/store-page/store-page.component').then(

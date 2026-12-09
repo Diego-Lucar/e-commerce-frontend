@@ -1,52 +1,52 @@
-<section class="relative mt-9 h-[calc(100dvh-2.25rem)] overflow-hidden bg-stone-100 pt-[var(--header-height,var(--header-fallback))]"
-  aria-label="Banners de la tienda" aria-roledescription="carrusel">
-
+<section class="relative mt-9 h-[calc(100dvh-2.25rem)] overflow-hidden bg-stone-100 pt-[var(--header-height,var(--header-fallback))]" aria-label="Banners de la tienda" aria-roledescription="carrusel">
   @if (banners().length > 0) {
-  @for (banner of banners(); track banner.id; let index = $index) {
-
-  <div class="absolute inset-0 opacity-0 transition-opacity duration-700 motion-reduce:transition-none"
-    [class.opacity-100]="activeIndex() === index" [attr.aria-hidden]="activeIndex() !== index"
-    [attr.inert]="activeIndex() !== index ? '' : null">
-    <img class="h-full w-full object-cover object-[12%_50%]" [src]="banner.banner" [alt]="'Banner ' + (index + 1)" />
-  </div>
-
-  }
-  <div class="pointer-events-none absolute inset-0 bg-black/30" aria-hidden="true"></div>
-  @if (banners().length > 1) {
-
-  <button
-    class="absolute left-4 top-1/2 -translate-y-1/2 rounded-full bg-white/90 px-3 py-2 text-xl text-stone-900 shadow-sm"
-    type="button" aria-label="Banner anterior" (click)="showPrevious()">
-    ‹</button>
-
-  <button
-    class="absolute right-4 top-1/2 -translate-y-1/2 rounded-full bg-white/90 px-3 py-2 text-xl text-stone-900 shadow-sm"
-    type="button" aria-label="Siguiente banner" (click)="showNext()">›</button>
-
-  <div class="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-2 rounded-full bg-white/90 p-2">
-
     @for (banner of banners(); track banner.id; let index = $index) {
-
-    <button class="size-3 rounded-full border border-stone-700" [class.bg-stone-800]="activeIndex() === index"
-      [class.bg-white]="activeIndex() !== index" type="button" [attr.aria-label]="'Mostrar banner ' + (index + 1)"
-      [attr.aria-pressed]="activeIndex() === index" (click)="select(index)">
-    </button>
+      <div class="absolute inset-0 opacity-0 transition-opacity duration-700 motion-reduce:transition-none" [class.opacity-100]="activeIndex() === index" [attr.aria-hidden]="activeIndex() !== index" [attr.inert]="activeIndex() !== index ? '' : null">
+        <picture class="block h-full w-full">
+          @if (banner.mobileBanner) {
+            <source media="(max-width: 767px)" [srcset]="banner.mobileBanner" />
+          }
+          <img class="h-full w-full object-cover object-[12%_50%] max-md:object-center" [src]="banner.banner" [alt]="'Banner ' + (index + 1)" />
+        </picture>
+      </div>
     }
-  </div>
-  }
-
+    <div class="pointer-events-none absolute inset-0 bg-black/30" aria-hidden="true"></div>
+    @if (banners().length > 1) {
+      <button class="absolute left-4 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/50 bg-stone-950/45 text-white shadow-lg backdrop-blur-sm transition-colors hover:bg-white hover:text-stone-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none sm:left-6 sm:size-12" type="button" aria-label="Banner anterior" (click)="showPrevious()">
+        <svg class="size-5" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="m12.5 4.5-5.5 5.5 5.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+      <button class="absolute right-4 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/50 bg-stone-950/45 text-white shadow-lg backdrop-blur-sm transition-colors hover:bg-white hover:text-stone-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none sm:right-6 sm:size-12" type="button" aria-label="Siguiente banner" (click)="showNext()">
+        <svg class="size-5" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="m7.5 4.5 5.5 5.5-5.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+      <div class="absolute bottom-5 left-1/2 flex -translate-x-1/2 items-center gap-2.5" role="group" aria-label="Seleccionar banner">
+        @for (banner of banners(); track banner.id; let index = $index) {
+          <button class="relative size-3 rounded-full border border-white/80 bg-transparent transition-colors hover:bg-white/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none" [class.bg-white/50]="activeIndex() !== index" type="button" [attr.aria-label]="'Mostrar banner ' + (index + 1)" [attr.aria-pressed]="activeIndex() === index" (click)="select(index)">
+            @if (activeIndex() === index) {
+              <svg class="absolute inset-0 size-full -rotate-90 overflow-visible" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle class="banner-dot-track" cx="8" cy="8" r="6" stroke="rgb(255 255 255 / 45%)" stroke-width="1.5" />
+                <circle class="banner-dot-progress" cx="8" cy="8" r="6" pathLength="100" stroke="#FCD34D" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="100" stroke-dashoffset="100" />
+              </svg>
+            }
+          </button>
+        }
+      </div>
+    }
   } @else {
-  <div class="flex h-full items-center justify-center px-4 text-center text-stone-700" role="status">
-    @if (loading()) {
-    <p>Cargando banners…</p>
-    } @else if (loadError()) {
-    <div>
-      <p>{{ loadError() }}</p>
-      <button class="mt-2 underline" type="button" (click)="reload()">Reintentar</button>
+    <div class="flex h-full items-center justify-center px-4 text-center text-stone-700" role="status">
+      @if (loading()) {
+        <p>Cargando banners…</p>
+      } @else if (loadError()) {
+        <div>
+          <p>{{ loadError() }}</p>
+          <button class="mt-2 underline" type="button" (click)="reload()">Reintentar</button>
+        </div>
+      } @else {
+        <p>Aún no hay banners activos.</p>
+      }
     </div>
-    } @else {
-    <p>Aún no hay banners activos.</p>
-    }
-  </div>
   }
 </section>

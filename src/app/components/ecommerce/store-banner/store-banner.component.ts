@@ -4,6 +4,22 @@ import { BannerService } from '../../../core/services/banner.service';
 @Component({
   selector: 'app-store-banner',
   templateUrl: './store-banner.component.html',
+  styles: [
+    `
+      @keyframes banner-dot-fill {
+        from { stroke-dashoffset: 100; }
+        to { stroke-dashoffset: 0; }
+      }
+
+      .banner-dot-progress {
+        animation: banner-dot-fill 5s linear forwards;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .banner-dot-progress { animation: none; }
+      }
+    `,
+  ],
 })
 export class StoreBannerComponent {
   private readonly bannerService = inject(BannerService);

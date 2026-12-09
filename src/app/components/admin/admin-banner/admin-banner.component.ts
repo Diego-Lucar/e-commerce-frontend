@@ -1,4 +1,5 @@
 import { Component, ElementRef, inject, OnDestroy, signal, viewChild } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
 import { BannerService } from '../../../core/services/banner.service';
 import { Banner } from '../../../core/models/banner.model';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -58,17 +59,21 @@ export class AdminBannerComponent implements OnDestroy {
   private readonly fb = inject(FormBuilder);
   private readonly notifyService = inject(NotificationService);
   private readonly confirmDialog = inject(ConfirmDialogService);
+  private readonly document = inject(DOCUMENT);
   private readonly fileInput = viewChild<ElementRef<HTMLInputElement>>('bannerFile');
+  private readonly mobileFileInput = viewChild<ElementRef<HTMLInputElement>>('mobileBannerFile');
 
   protected readonly banners = signal<Banner[]>([]);
   protected readonly loading = signal(false);
   protected readonly uploading = signal(false);
   protected readonly previewUrl = signal<string | null>(null);
+  protected readonly mobilePreviewUrl = signal<string | null>(null);
   protected readonly error = signal<string | null>(null);
   protected readonly loadError = signal<string | null>(null);
 
   protected readonly bannerForm = this.fb.nonNullable.group({
     file: this.fb.control<File | null>(null, Validators.required),
+    mobileFile: this.fb.control<File | null>(null),
   });
 
   ngOnInit() {
@@ -76,7 +81,8 @@ export class AdminBannerComponent implements OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.revokePreview();
+    this.revokePreview(this.previewUrl());
+    this.revokePreview(this.mobilePreviewUrl());
   }
 
   // obtener todos los banner disponibles
@@ -104,6 +110,7 @@ export class AdminBannerComponent implements OnDestroy {
     }
 
     const file = this.bannerForm.controls.file.value;
+    const mobileFile = this.bannerForm.controls.mobileFile.value;
 
     if (!file) {
       return;
@@ -112,7 +119,7 @@ export class AdminBannerComponent implements OnDestroy {
     this.uploading.set(true);
     this.error.set(null);
 
-    this.bannerService.upload(file).subscribe({
+    this.bannerService.upload(file, mobileFile).subscribe({
       next: (newBanner) => {
         this.banners.update((current) => [...current, newBanner]);
         this.loadError.set(null);
@@ -148,6 +155,36 @@ export class AdminBannerComponent implements OnDestroy {
     });
   }
 
+  protected selectMobileImage(id: number): void {
+    const input = this.document.getElementById(`mobile-banner-update-${id}`);
+    if (input instanceof HTMLInputElement) input.click();
+  }
+
+  protected updateMobileImage(event: Event, id: number): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+
+    this.loading.set(true);
+    this.error.set(null);
+    this.bannerService.updateMobileImage(id, file).subscribe({
+      next: (updatedBanner) => {
+        this.banners.update((current) =>
+          current.map((banner) => (banner.id === id ? updatedBanner : banner)),
+        );
+        this.loading.set(false);
+        input.value = '';
+        this.notifyService.updated('banner');
+      },
+      error: () => {
+        this.loading.set(false);
+        input.value = '';
+        this.error.set('No se pudo guardar la imagen para celular. Inténtalo de nuevo.');
+        this.notifyService.error('No se pudo guardar la imagen para celular');
+      },
+    });
+  }
+
   //eliminar un banmer
   protected async delete(id: number): Promise<void> {
     const banner = this.banners().find((b) => b.id === id);
@@ -179,29 +216,39 @@ export class AdminBannerComponent implements OnDestroy {
     });
   }
 
-  protected onFileSelected(event: Event): void {
+  protected onFileSelected(event: Event, isMobile = false): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0] ?? null;
 
     this.error.set(null);
-    this.revokePreview();
-    this.previewUrl.set(file ? URL.createObjectURL(file) : null);
-
-    this.bannerForm.controls.file.setValue(file);
-    this.bannerForm.controls.file.markAsTouched();
+    if (isMobile) {
+      this.revokePreview(this.mobilePreviewUrl());
+      this.mobilePreviewUrl.set(file ? URL.createObjectURL(file) : null);
+      this.bannerForm.controls.mobileFile.setValue(file);
+      this.bannerForm.controls.mobileFile.markAsTouched();
+    } else {
+      this.revokePreview(this.previewUrl());
+      this.previewUrl.set(file ? URL.createObjectURL(file) : null);
+      this.bannerForm.controls.file.setValue(file);
+      this.bannerForm.controls.file.markAsTouched();
+    }
   }
 
   protected clearFile(): void {
     this.error.set(null);
-    this.revokePreview();
+    this.revokePreview(this.previewUrl());
+    this.revokePreview(this.mobilePreviewUrl());
     this.previewUrl.set(null);
+    this.mobilePreviewUrl.set(null);
     this.bannerForm.controls.file.setValue(null);
+    this.bannerForm.controls.mobileFile.setValue(null);
     this.bannerForm.controls.file.markAsUntouched();
+    this.bannerForm.controls.mobileFile.markAsUntouched();
 
-    const input = this.fileInput()?.nativeElement;
-    if (input) {
-      input.value = '';
-    }
+    const desktopInput = this.fileInput()?.nativeElement;
+    if (desktopInput) desktopInput.value = '';
+    const mobileInput = this.mobileFileInput()?.nativeElement;
+    if (mobileInput) mobileInput.value = '';
   }
 
   protected formatFileSize(bytes: number): string {
@@ -241,11 +288,7 @@ export class AdminBannerComponent implements OnDestroy {
     this.clearFile();
   }
 
-  private revokePreview(): void {
-    const url = this.previewUrl();
-
-    if (url) {
-      URL.revokeObjectURL(url);
-    }
+  private revokePreview(url: string | null): void {
+    if (url) URL.revokeObjectURL(url);
   }
 }
