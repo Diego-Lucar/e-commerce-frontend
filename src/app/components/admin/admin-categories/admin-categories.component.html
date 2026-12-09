@@ -54,20 +54,24 @@
           <div hlmCardContent class="flex items-start justify-between gap-4">
             <div class="min-w-0">
               <p class="text-sm font-medium text-muted-foreground">Categoría con más productos</p>
-              <p
-                class="mt-2 line-clamp-2 text-xl font-semibold leading-snug text-foreground"
-                [title]="summary.topCategory.name"
-              >
-                {{ summary.topCategory.name }}
-              </p>
-              <span
-                hlmBadge
-                variant="secondary"
-                class="mt-2 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
-              >
-                {{ summary.topCategory.total_products }}
-                {{ summary.topCategory.total_products === 1 ? 'producto' : 'productos' }}
-              </span>
+              @if (summary.topCategory; as topCategory) {
+                <p
+                  class="mt-2 line-clamp-2 text-xl font-semibold leading-snug text-foreground"
+                  [title]="topCategory.name"
+                >
+                  {{ topCategory.name }}
+                </p>
+                <span
+                  hlmBadge
+                  variant="secondary"
+                  class="mt-2 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
+                >
+                  {{ topCategory.total_products }}
+                  {{ topCategory.total_products === 1 ? 'producto' : 'productos' }}
+                </span>
+              } @else {
+                <p class="mt-2 text-sm text-muted-foreground">Aún no hay productos registrados.</p>
+              }
             </div>
             <span
               class="flex size-11 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-300"
