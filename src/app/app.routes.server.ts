@@ -1,6 +1,8 @@
 import { RenderMode, ServerRoute } from '@angular/ssr';
 
 export const serverRoutes: ServerRoute[] = [
+  { path: '', renderMode: RenderMode.Prerender },
+  { path: 'tienda', renderMode: RenderMode.Prerender },
   { path: 'dashboard', renderMode: RenderMode.Client },
   { path: 'dashboard/inicio', renderMode: RenderMode.Client },
   { path: 'dashboard/colores', renderMode: RenderMode.Client },
@@ -17,5 +19,5 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'registro', renderMode: RenderMode.Client },
   { path: 'perfil', renderMode: RenderMode.Client },
   { path: 'checkout', renderMode: RenderMode.Client },
-  { path: '**', renderMode: RenderMode.Prerender },
+  { path: '**', renderMode: RenderMode.Server, status: 404 },
 ];

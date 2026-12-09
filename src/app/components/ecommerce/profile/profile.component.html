@@ -1,33 +1,508 @@
-<p>profile works!</p>
-@if (auth.currentUser(); as user) {
-  <p>Welcome, {{ user.name }}!</p>
-  <p> {{user.role}} </p>
+<section class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:py-14">
+  <div class="border-b border-stone-200 pb-6">
+    <p class="text-sm text-stone-500">IMILLA / MI CUENTA</p>
+    <h1 class="mt-2 font-serif text-3xl font-medium text-stone-900 sm:text-4xl">Mi perfil</h1>
+    @if (auth.currentUser(); as user) {
+      <p class="mt-2 max-w-xl text-sm leading-6 text-stone-600">
+        Hola, {{ user.name }}. Aquí puedes revisar tus pedidos y gestionar tus direcciones de
+        entrega.
+      </p>
+    }
+  </div>
 
-}
+  <div class="mt-8 grid gap-8 lg:grid-cols-[300px_1fr] lg:gap-12">
+    <aside aria-label="Datos de la cuenta">
+      @if (auth.currentUser(); as user) {
+        <div class="border border-stone-200 bg-white p-6">
+          <div class="flex items-center gap-4">
+            <span
+              class="flex size-14 shrink-0 items-center justify-center rounded-full bg-stone-900 font-serif text-lg text-white"
+              aria-hidden="true"
+            >
+              {{ initials() }}
+            </span>
+            <div class="min-w-0">
+              <p class="truncate font-serif text-xl text-stone-900">
+                {{ user.name }} {{ user.lastName }}
+              </p>
+              <!-- <p class="mt-0.5 text-xs uppercase tracking-widest text-stone-500">Cuenta</p> -->
+            </div>
+          </div>
 
-<form [formGroup]="addressForm" (ngSubmit)="onSubmit()" novalidate>
-  <label for="province">Provincia</label>
-  <input type="text" id="province" formControlName="province" />
-  <label for="department">Departamento</label>
-  <input type="text" id="department" formControlName="department" />
-  <label for="district">Distrito</label>
-  <input type="text" id="district" formControlName="district" />
-  <label for="streetAddress">Dirección</label>
-  <input type="text" id="streetAddress" formControlName="streetAddress" />
-  @if (editingId() !== null) {
-    <button type="submit" [disabled]="loading()">Guardar cambios</button>
-    <button type="submit" (click)="resetForm()" [disabled]="loading()">Cancelar</button>
-  } @else {
-    <button type="submit" [disabled]="loading()">Añadir dirección</button>
-    <button type="submit" (click)="resetForm()" [disabled]="loading()">Limpiar</button>
-  }
-</form>
+          <dl class="mt-6 space-y-4 border-t border-stone-200 pt-5 text-sm">
+            <div class="flex items-start gap-3">
+              <ng-icon
+                name="lucideMail"
+                class="mt-0.5 size-4 shrink-0 text-stone-400"
+                aria-hidden="true"
+              />
+              <div class="min-w-0">
+                <dt class="text-xs uppercase tracking-wider text-stone-500">Correo</dt>
+                <dd class="mt-0.5 break-all text-stone-800">{{ user.email }}</dd>
+              </div>
+            </div>
+            <div class="flex items-start gap-3">
+              <ng-icon
+                name="lucidePhone"
+                class="mt-0.5 size-4 shrink-0 text-stone-400"
+                aria-hidden="true"
+              />
+              <div class="min-w-0">
+                <dt class="text-xs uppercase tracking-wider text-stone-500">Teléfono</dt>
+                <dd class="mt-0.5 tabular-nums text-stone-800">{{ user.phone }}</dd>
+              </div>
+            </div>
+          </dl>
+        </div>
+      }
+    </aside>
 
-@if (address().length > 0) {
-  @for (ad of address(); track ad.id) {
-    <p>{{ ad.province }} - {{ ad.department }} - {{ ad.district }} - {{ ad.streetAddress }}</p>
-    <button type="button" (click)="editAddress(ad)">Editar</button>
-  }
-} @else {
-  <p>Sin direcciones guardadas</p>
-}
+    <div class="min-w-0 space-y-12">
+      <section aria-labelledby="orders-title">
+        <div
+          class="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-stone-200 pb-4"
+        >
+          <div>
+            <h2 id="orders-title" class="font-serif text-2xl font-medium text-stone-900">
+              Mis pedidos
+            </h2>
+            <p class="mt-1 text-sm text-stone-600">Revisa el estado y el detalle de tus compras.</p>
+          </div>
+          <button
+            hlmBtn
+            type="button"
+            variant="outline"
+            class="h-9 rounded-none border-stone-300 px-3 text-sm text-stone-700 hover:bg-stone-100 hover:text-stone-900"
+            [disabled]="ordersLoading()"
+            (click)="loadOrders()"
+          >
+            <ng-icon
+              name="lucideRefreshCw"
+              class="size-4"
+              [class.animate-spin]="ordersLoading()"
+              aria-hidden="true"
+            />
+            Actualizar
+          </button>
+        </div>
+
+        @if (ordersLoading() && orders().length === 0) {
+          <div class="space-y-4" aria-hidden="true">
+            @for (row of [1, 2]; track row) {
+              <div class="border border-stone-200 bg-white p-5">
+                <div class="flex items-center justify-between gap-4">
+                  <div class="h-5 w-40 animate-pulse rounded bg-stone-100"></div>
+                  <div class="h-5 w-24 animate-pulse rounded-full bg-stone-100"></div>
+                </div>
+                <div class="mt-4 h-4 w-full animate-pulse rounded bg-stone-100"></div>
+                <div class="mt-2 h-4 w-2/3 animate-pulse rounded bg-stone-100"></div>
+              </div>
+            }
+          </div>
+          <p class="sr-only" role="status">Cargando pedidos…</p>
+        } @else if (ordersError()) {
+          <div class="border border-dashed border-red-300 bg-red-50/60 px-5 py-6" role="alert">
+            <p class="text-sm font-medium text-red-800">{{ ordersError() }}</p>
+            <button
+              hlmBtn
+              type="button"
+              variant="outline"
+              class="mt-3 h-9 rounded-none border-red-300 px-3 text-sm text-red-800 hover:bg-red-100"
+              (click)="loadOrders()"
+            >
+              Reintentar
+            </button>
+          </div>
+        } @else if (orders().length === 0) {
+          <div class="border border-dashed border-stone-300 px-6 py-10 text-center">
+            <span
+              class="mx-auto flex size-11 items-center justify-center rounded-full bg-stone-100"
+              aria-hidden="true"
+            >
+              <ng-icon name="lucideShoppingBag" class="size-5 text-stone-500" />
+            </span>
+            <p class="mt-3 font-serif text-lg text-stone-900">Todavía no tienes pedidos</p>
+            <p class="mt-1 text-sm text-stone-600">
+              Cuando reserves tus prendas aparecerán aquí con su estado y detalle.
+            </p>
+            <a
+              hlmBtn
+              routerLink="/tienda"
+              class="mt-5 h-10 rounded-none bg-stone-900 px-5 text-sm font-medium text-white hover:bg-stone-800 focus-visible:ring-2 focus-visible:ring-stone-900 focus-visible:ring-offset-2"
+            >
+              Ir a la tienda
+            </a>
+          </div>
+        } @else {
+          <ul class="space-y-4">
+            @for (order of orders(); track order.id) {
+              @let meta = statusMeta(order.status);
+              <li class="border border-stone-200 bg-white p-5">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <p class="font-serif text-lg tabular-nums text-stone-900">
+                      {{ order.orderNumber }}
+                    </p>
+                    <p class="mt-1 flex items-center gap-1.5 text-xs text-stone-500">
+                      <ng-icon name="lucideCalendarDays" class="size-3.5" aria-hidden="true" />
+                      {{ order.createdAt | date: 'dd/MM/yyyy · HH:mm' }}
+                    </p>
+                  </div>
+                  <span hlmBadge variant="outline" [class]="meta.badgeClass">
+                    <span
+                      class="size-1.5 rounded-full"
+                      [class]="meta.dotClass"
+                      aria-hidden="true"
+                    ></span>
+                    {{ meta.label }}
+                  </span>
+                </div>
+
+                <div
+                  class="mt-4 flex flex-wrap items-baseline justify-between gap-3 border-t border-stone-100 pt-4"
+                >
+                  <p class="text-sm text-stone-600">
+                    {{ totalUnits(order) }}
+                    {{ totalUnits(order) === 1 ? 'prenda' : 'prendas' }} ·
+                    {{ order.items.length }}
+                    {{ order.items.length === 1 ? 'producto' : 'productos' }}
+                  </p>
+                  <p class="font-serif text-xl tabular-nums text-stone-900">
+                    {{ order.total | currency: 'PEN' : 'S/ ' : '1.2-2' }}
+                  </p>
+                </div>
+
+                @if (order.status === 'PENDIENTE') {
+                  <p
+                    class="mt-3 flex items-start gap-2 border border-amber-200 bg-amber-50/70 px-3 py-2.5 text-xs leading-5 text-stone-800"
+                  >
+                    <ng-icon
+                      name="lucideClock"
+                      class="mt-0.5 size-3.5 shrink-0 text-amber-800"
+                      aria-hidden="true"
+                    />
+                    <span>
+                      Reserva activa hasta el {{ order.expiresAt | date: 'dd/MM/yyyy' }} a las
+                      {{ order.expiresAt | date: 'shortTime' }}.
+                    </span>
+                  </p>
+                } @else if (order.status === 'TERMINADO' && order.completedAt) {
+                  <p class="mt-3 text-xs text-stone-500">
+                    Completado el {{ order.completedAt | date: 'dd/MM/yyyy' }}.
+                  </p>
+                }
+
+                <details class="group mt-4 border-t border-stone-100 pt-3">
+                  <summary
+                    class="flex cursor-pointer list-none items-center justify-between gap-3 py-1 text-sm font-medium text-stone-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900 [&::-webkit-details-marker]:hidden"
+                  >
+                    Ver detalle del pedido
+                    <ng-icon
+                      name="lucideChevronDown"
+                      class="size-4 text-stone-500 transition-transform group-open:rotate-180 motion-reduce:transition-none"
+                      aria-hidden="true"
+                    />
+                  </summary>
+
+                  <div class="mt-4 grid gap-6 sm:grid-cols-2">
+                    <div>
+                      <h3 class="text-xs font-medium uppercase tracking-widest text-stone-500">
+                        Prendas
+                      </h3>
+                      <ul class="mt-2 divide-y divide-stone-100">
+                        @for (item of order.items; track item.variantId) {
+                          <li class="flex items-baseline justify-between gap-4 py-2.5 text-sm">
+                            <div class="min-w-0">
+                              <p class="font-medium text-stone-900">
+                                {{ item.quantity }} × {{ item.productName }}
+                              </p>
+                              <p class="text-xs text-stone-500">
+                                {{ item.colorName }} · Talla {{ item.sizeName }}
+                              </p>
+                            </div>
+                            <p class="shrink-0 tabular-nums text-stone-700">
+                              {{ item.subtotal | currency: 'PEN' : 'S/ ' : '1.2-2' }}
+                            </p>
+                          </li>
+                        }
+                      </ul>
+                    </div>
+
+                    <div>
+                      <h3 class="text-xs font-medium uppercase tracking-widest text-stone-500">
+                        Entrega
+                      </h3>
+                      <address class="mt-2 text-sm not-italic leading-6 text-stone-700">
+                        {{ order.delivery.street }}<br />
+                        {{ order.delivery.district }}, {{ order.delivery.province }}<br />
+                        {{ order.delivery.department }}
+                      </address>
+
+                      @if (order.whatsappUrl) {
+                        <a
+                          [href]="order.whatsappUrl"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="mt-4 inline-flex h-10 items-center gap-2 bg-emerald-800 px-4 text-sm font-medium text-white no-underline transition-colors hover:bg-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-900"
+                        >
+                          <ng-icon name="lucideMessageCircle" class="size-4" aria-hidden="true" />
+                          Coordinar por WhatsApp
+                        </a>
+                      }
+                    </div>
+                  </div>
+                </details>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+
+      <section aria-labelledby="addresses-title">
+        <div class="mb-5 border-b border-stone-200 pb-4">
+          <h2 id="addresses-title" class="font-serif text-2xl font-medium text-stone-900">
+            Mis direcciones
+          </h2>
+          <p class="mt-1 text-sm text-stone-600">Guarda dónde quieres recibir tus pedidos.</p>
+        </div>
+
+        <div class="grid gap-8 xl:grid-cols-2">
+          <form
+            [formGroup]="addressForm"
+            (ngSubmit)="onSubmit()"
+            novalidate
+            class="border border-stone-200 bg-white p-5"
+          >
+            <h3 class="font-serif text-xl text-stone-900">
+              @if (editingId() !== null) {
+                Editar dirección
+              } @else {
+                Nueva dirección
+              }
+            </h3>
+
+            <div class="mt-4 grid gap-4 sm:grid-cols-2">
+              <div>
+                <label
+                  for="province"
+                  class="mb-1.5 block text-xs font-medium uppercase tracking-wider text-stone-600"
+                >
+                  Provincia
+                </label>
+                <input
+                  id="province"
+                  type="text"
+                  formControlName="province"
+                  autocomplete="address-level1"
+                  class="block h-10 w-full border border-stone-300 bg-white px-3 text-sm text-stone-900 placeholder:text-stone-400 focus-visible:border-stone-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900 aria-invalid:border-red-400"
+                  [attr.aria-invalid]="
+                    addressForm.controls.province.invalid && addressForm.controls.province.touched
+                  "
+                  [attr.aria-describedby]="
+                    addressForm.controls.province.invalid && addressForm.controls.province.touched
+                      ? 'province-error'
+                      : null
+                  "
+                />
+                @if (
+                  addressForm.controls.province.invalid && addressForm.controls.province.touched
+                ) {
+                  <p id="province-error" class="mt-1 text-xs text-red-700">
+                    Este campo es obligatorio.
+                  </p>
+                }
+              </div>
+
+              <div>
+                <label
+                  for="department"
+                  class="mb-1.5 block text-xs font-medium uppercase tracking-wider text-stone-600"
+                >
+                  Departamento
+                </label>
+                <input
+                  id="department"
+                  type="text"
+                  formControlName="department"
+                  autocomplete="address-level1"
+                  class="block h-10 w-full border border-stone-300 bg-white px-3 text-sm text-stone-900 placeholder:text-stone-400 focus-visible:border-stone-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900 aria-invalid:border-red-400"
+                  [attr.aria-invalid]="
+                    addressForm.controls.department.invalid &&
+                    addressForm.controls.department.touched
+                  "
+                  [attr.aria-describedby]="
+                    addressForm.controls.department.invalid &&
+                    addressForm.controls.department.touched
+                      ? 'department-error'
+                      : null
+                  "
+                />
+                @if (
+                  addressForm.controls.department.invalid && addressForm.controls.department.touched
+                ) {
+                  <p id="department-error" class="mt-1 text-xs text-red-700">
+                    Este campo es obligatorio.
+                  </p>
+                }
+              </div>
+
+              <div>
+                <label
+                  for="district"
+                  class="mb-1.5 block text-xs font-medium uppercase tracking-wider text-stone-600"
+                >
+                  Distrito
+                </label>
+                <input
+                  id="district"
+                  type="text"
+                  formControlName="district"
+                  autocomplete="address-level2"
+                  class="block h-10 w-full border border-stone-300 bg-white px-3 text-sm text-stone-900 placeholder:text-stone-400 focus-visible:border-stone-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900 aria-invalid:border-red-400"
+                  [attr.aria-invalid]="
+                    addressForm.controls.district.invalid && addressForm.controls.district.touched
+                  "
+                  [attr.aria-describedby]="
+                    addressForm.controls.district.invalid && addressForm.controls.district.touched
+                      ? 'district-error'
+                      : null
+                  "
+                />
+                @if (
+                  addressForm.controls.district.invalid && addressForm.controls.district.touched
+                ) {
+                  <p id="district-error" class="mt-1 text-xs text-red-700">
+                    Este campo es obligatorio.
+                  </p>
+                }
+              </div>
+
+              <div>
+                <label
+                  for="streetAddress"
+                  class="mb-1.5 block text-xs font-medium uppercase tracking-wider text-stone-600"
+                >
+                  Dirección
+                </label>
+                <input
+                  id="streetAddress"
+                  type="text"
+                  formControlName="streetAddress"
+                  autocomplete="street-address"
+                  class="block h-10 w-full border border-stone-300 bg-white px-3 text-sm text-stone-900 placeholder:text-stone-400 focus-visible:border-stone-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900 aria-invalid:border-red-400"
+                  [attr.aria-invalid]="
+                    addressForm.controls.streetAddress.invalid &&
+                    addressForm.controls.streetAddress.touched
+                  "
+                  [attr.aria-describedby]="
+                    addressForm.controls.streetAddress.invalid &&
+                    addressForm.controls.streetAddress.touched
+                      ? 'streetAddress-error'
+                      : null
+                  "
+                />
+                @if (
+                  addressForm.controls.streetAddress.invalid &&
+                  addressForm.controls.streetAddress.touched
+                ) {
+                  <p id="streetAddress-error" class="mt-1 text-xs text-red-700">
+                    Este campo es obligatorio.
+                  </p>
+                }
+              </div>
+            </div>
+
+            @if (error()) {
+              <p
+                class="mt-4 border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800"
+                role="alert"
+              >
+                {{ error() }}
+              </p>
+            }
+
+            <div class="mt-5 flex flex-wrap items-center gap-3">
+              <button
+                hlmBtn
+                type="submit"
+                [disabled]="loading()"
+                class="h-10 rounded-none bg-stone-900 px-5 text-sm font-medium text-white hover:bg-stone-800 focus-visible:ring-2 focus-visible:ring-stone-900 focus-visible:ring-offset-2"
+              >
+                @if (loading()) {
+                  Guardando…
+                } @else if (editingId() !== null) {
+                  Guardar cambios
+                } @else {
+                  Añadir dirección
+                }
+              </button>
+              <button
+                hlmBtn
+                type="button"
+                variant="ghost"
+                [disabled]="loading()"
+                class="h-10 rounded-none px-4 text-sm font-medium text-stone-700 hover:bg-stone-100 hover:text-stone-900"
+                (click)="resetForm()"
+              >
+                @if (editingId() !== null) {
+                  Cancelar
+                } @else {
+                  Limpiar
+                }
+              </button>
+            </div>
+          </form>
+
+          <div>
+            <h3 class="text-xs font-medium uppercase tracking-widest text-stone-500">
+              Guardadas ({{ address().length }})
+            </h3>
+
+            @if (loading() && address().length === 0) {
+              <p class="mt-3 text-sm text-stone-600" role="status">Cargando direcciones…</p>
+            } @else if (address().length > 0) {
+              <ul class="mt-3 space-y-3">
+                @for (ad of address(); track ad.id) {
+                  <li
+                    class="flex items-start justify-between gap-4 border border-stone-200 bg-white p-4"
+                  >
+                    <div class="flex min-w-0 items-start gap-3">
+                      <ng-icon
+                        name="lucideMapPin"
+                        class="mt-0.5 size-4 shrink-0 text-stone-400"
+                        aria-hidden="true"
+                      />
+                      <div class="min-w-0 text-sm leading-6 text-stone-700">
+                        <p class="font-medium text-stone-900">{{ ad.streetAddress }}</p>
+                        <p>{{ ad.district }}, {{ ad.province }}</p>
+                        <p>{{ ad.department }}</p>
+                      </div>
+                    </div>
+                    <button
+                      hlmBtn
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      class="shrink-0 rounded-none border-stone-300 text-stone-700 hover:bg-stone-100 hover:text-stone-900"
+                      [attr.aria-label]="'Editar dirección en ' + ad.streetAddress"
+                      (click)="editAddress(ad)"
+                    >
+                      <ng-icon name="lucidePencil" class="size-3.5" aria-hidden="true" />
+                      Editar
+                    </button>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p
+                class="mt-3 border border-dashed border-stone-300 px-4 py-6 text-center text-sm text-stone-600"
+              >
+                Todavía no tienes direcciones guardadas.
+              </p>
+            }
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</section>
