@@ -1,16 +1,16 @@
 export interface SummaryResponseDTO {
   totalCategory: number;
   totalSubCategories: number;
-  topCategory: CategoryMostProducts;
+  topCategory: CategoryMostProducts | null;
   productsByCategory: ProductByCategory[];
   totalProducts: number;
   totalVariants: number;
   bestProductsSelling: BestProductsSelling[];
   totalColor: number;
-  lastColorAdd: string;
-  mostUsageColor: MostUsageColor;
+  lastColorAdd: string | null;
+  mostUsageColor: MostUsageColor | null;
   totalSizes: number;
-  mostSizeSelling: MostSizeSelling;
+  mostSizeSelling: MostSizeSelling | null;
   sizesForType: SizesForType[];
 }
 
